@@ -74,6 +74,23 @@ for extra in ("gui/Cargo.toml", "gui/tauri.conf.json"):
     if replaced != text:
         open(extra, "w").write(replaced)
         changed += 1
+# The desktop workspace's lock file names every crate of this workspace it
+# builds, by version. They are the entries with no `source` line; only those
+# move. (The lock file is committed since 2026-12-02: without one the desktop
+# build resolved afresh each time, and a crate version withdrawn from the
+# registry stopped it.)
+try:
+    blocks = open("gui/Cargo.lock").read().split("\n[[package]]\n")
+except FileNotFoundError:
+    blocks = []
+if blocks:
+    moved = 0
+    for i, block in enumerate(blocks):
+        if "\nsource = " not in block and f'\nversion = "{current}"' in block:
+            blocks[i] = block.replace(f'\nversion = "{current}"', f'\nversion = "{next_}"', 1)
+            moved += 1
+    open("gui/Cargo.lock", "w").write("\n[[package]]\n".join(blocks))
+    changed += moved
 print(f"rewrote {changed} version entries")
 PY
 

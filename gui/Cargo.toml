@@ -2,7 +2,10 @@
 # same service the Telegram bot uses (cli/src/serve.rs). Its own workspace,
 # because it needs a webview toolkit the node's CI runners do not carry; it
 # reads the node crates by path and inherits nothing, so the version below is
-# kept in step by scripts/bump-version.sh.
+# kept in step by scripts/bump-version.sh. Its Cargo.lock is committed and
+# was seeded from the root one (2026-12-02): the node crates pin exact
+# versions of some dependencies, and a fresh resolution fails the day one of
+# those is withdrawn from the registry.
 [package]
 name = "marigold-gui"
 version = "2.90.356"
