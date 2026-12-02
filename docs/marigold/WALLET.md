@@ -273,7 +273,7 @@ lane carry T360 sheet-1.pdf.ots sheet-2.pdf.ots sheet-3.pdf.ots
 - **`lane upgrade <proof.ots> ...`** asks the calendars for the finished Bitcoin path, a few hours after the stamp, and writes it into the file. Any OpenTimestamps program does the same.
 - **`lane carry <TAG> <proof.ots> ...`** is for proofs made on another network, a test network's above all: it anchors their roots again in the same lane on the network the wallet is on, and adds that anchor to each file. The file as it was stays beside it with `.bak` added.
 
-An anchor pays two tenths of a coin from the ledger back to the wallet itself, so it costs the network fee only; the ledger needs about 0.22 for one. Turn automatic minting off in a wallet that anchors (`auto off`), or the housekeeping mints the ledger into notes between anchors.
+An anchor pays two tenths of a coin from the ledger back to the wallet itself, so it costs the network fee only; the ledger needs about 0.22 for one. A wallet that holds a lane keeps one coin on the ledger for each lane, and its automatic minting (`auto`) turns into notes only what is above that; one coin pays for about two hundred and fifty anchors. `mint all` by hand still mints everything, and `exchange <the wallet's own address> <amount>` puts money back on the ledger from notes.
 
 ## Gotchas found while writing this (2026-08-17)
 

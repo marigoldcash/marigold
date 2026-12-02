@@ -53,6 +53,16 @@ impl Auto {
                 tprintln!(ctx, "notes once it passes the threshold — so your money ends up as cash without you asking,");
                 tprintln!(ctx, "and the ledger never accumulates the dust that makes 'sweep' necessary.");
                 tprintln!(ctx, "");
+                if let Ok(kept) = kaspa_wallet_core::account::lane::ledger_reserve_for_lanes(&ctx.wallet()).await
+                    && kept > 0
+                {
+                    tpara!(
+                        ctx,
+                        "This wallet holds a lane, so {} {ticker} stays on the ledger for its anchors, and only what is above that is minted.",
+                        sompi_to_kaspa_string(kept)
+                    );
+                    tprintln!(ctx, "");
+                }
                 if meta.auto_sweep {
                     let sweep_threshold =
                         if meta.auto_sweep_utxo_threshold == 0 { DEFAULT_SWEEP_UTXOS } else { meta.auto_sweep_utxo_threshold };

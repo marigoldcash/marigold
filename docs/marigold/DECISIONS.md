@@ -642,3 +642,11 @@ is priced like plumbing; notes are money and cost a penny to move.
 
 **Where.** `wallet/core/src/ots.rs`, `wallet/core/src/account/lane.rs`, `cli/src/modules/lane.rs` (`lane stamp`, `verify`, `upgrade`, `carry`); OTS-PROOFS.md, ANCHORING-GATEWAY.md (recommended format, open item 5), LANE-REGISTRY.md, WALLET.md.
 
+## A wallet with a lane keeps one coin a lane on the ledger (2026-12-02)
+
+**Decision.** The housekeeping's automatic mint leaves `LANE_LEDGER_RESERVE_PETALS`, one coin, on the ledger for each lane the wallet holds a key for, and mints what is above it as in any wallet. A wallet with no lane is unchanged, and `mint all` by hand still mints everything.
+
+**Why.** An anchor is a ledger transaction: it needs about 0.22 on hand and costs its fee, about three thousandths. On the day the proof files were built the housekeeping minted a test wallet's ledger into notes between two anchors. The first proposal was to leave the ledger alone altogether in a wallet that holds a lane; founder, 2026-12-02: "I am not so sure that is a better fix. It would grow bigger and bigger. A better fix would be to leave appropriate amounts automatically in the wallet if the wallet holds lane keys". One coin is about two hundred and fifty anchors, and each mint of new income brings the ledger back to it.
+
+**Where.** `wallet/core/src/account/lane.rs` (`ledger_reserve_for_lanes`), `mint_max`'s `keep_petals`, the mint step in `cli/src/cli.rs`, the `auto` command's status. Checked live on testnet-10: a ledger of 2.99 in a wallet with one lane was minted down to 1.00, an anchor followed, and the next pass left the 0.99 where it was.
+

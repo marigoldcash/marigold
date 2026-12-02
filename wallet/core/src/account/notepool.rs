@@ -2639,11 +2639,15 @@ pub async fn mint_max(
     wallet_secret: Secret,
     payment_secret: Option<Secret>,
     fee_rate: Option<f64>,
+    keep_petals: u64,
     abortable: &Abortable,
     progress: Option<NoteProgress>,
 ) -> Result<Option<(u64, MintResult)>> {
     let quantum = DENOMINATION_PETALS[0];
-    let mintable = max_mintable_petals(account.clone(), fee_rate, abortable, progress.clone()).await?;
+    // `keep_petals` stays on the ledger as change: what a wallet with a lane
+    // keeps for its anchors (`lane::ledger_reserve_for_lanes`), nothing for
+    // a mint of everything asked for by hand.
+    let mintable = max_mintable_petals(account.clone(), fee_rate, abortable, progress.clone()).await?.saturating_sub(keep_petals);
     if mintable == 0 {
         return Ok(None);
     }

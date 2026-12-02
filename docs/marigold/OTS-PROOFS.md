@@ -60,7 +60,7 @@ lane upgrade <proof.ots> [<proof.ots> ...]
 lane carry <TAG> <proof.ots> [<proof.ots> ...] [bitcoin]
 ```
 
-`lane stamp` takes a record as a file or as its SHA-256 digest (64 hex characters), makes one anchor for all of them, and writes `<file>.ots` beside each; a proof that is there already is never written over. An anchor's transaction pays two tenths of a coin back to the wallet's own ledger address, so each one costs the network fee and nothing else; the ledger needs about 0.22 to make one. A wallet that anchors should have its automatic minting off (`auto off`): with it on, the housekeeping turns a ledger of one coin or more into notes between anchors, and the next anchor finds nothing to pay its fee from.
+`lane stamp` takes a record as a file or as its SHA-256 digest (64 hex characters), makes one anchor for all of them, and writes `<file>.ots` beside each; a proof that is there already is never written over. An anchor's transaction pays two tenths of a coin back to the wallet's own ledger address, so each one costs the network fee and nothing else; the ledger needs about 0.22 to make one. A wallet that holds a lane keeps one coin on the ledger for each lane it has a key for (`LANE_LEDGER_RESERVE_PETALS`): its automatic minting turns into notes only what is above that, so the ledger neither empties between anchors nor grows. One coin is about two hundred and fifty anchors' fees. `mint all`, by hand, still mints all of it.
 
 ## What is not built
 

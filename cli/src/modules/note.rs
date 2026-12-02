@@ -376,6 +376,9 @@ impl Note {
                 wallet_secret,
                 payment_secret,
                 ctx.own_lane_fee_rate().await,
+                // By hand, "all" is all: the amount kept for a lane's
+                // anchors is the housekeeping's rule, not this command's.
+                0,
                 &abortable,
                 Some(progress),
             )

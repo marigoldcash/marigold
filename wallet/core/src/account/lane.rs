@@ -277,6 +277,24 @@ pub async fn lane_key_or_new(
     wallet.store().as_note_key_store()?.add_share_key(wallet_secret, &lane_key_label(tag)).await
 }
 
+/// What stays on the ledger for each lane a wallet holds a key for, when the
+/// housekeeping mints the ledger into notes. An anchor is a ledger
+/// transaction: it needs [`ANCHOR_SELF_PAYMENT_PETALS`] and its fee on hand,
+/// and costs the fee alone (about three thousandths), so one coin is some
+/// two hundred and fifty anchors. Without it the housekeeping minted a
+/// company's ledger away between two anchors (found 2026-12-02); a ledger
+/// left alone altogether would only grow (founder, the same day), so the
+/// rule is a fixed amount and everything above it is minted as before.
+pub const LANE_LEDGER_RESERVE_PETALS: u64 = 100_000_000;
+
+/// What the housekeeping leaves on this wallet's ledger for anchoring:
+/// [`LANE_LEDGER_RESERVE_PETALS`] for each lane it holds a key for, nothing
+/// for a wallet with no lane.
+pub async fn ledger_reserve_for_lanes(wallet: &Arc<Wallet>) -> Result<u64> {
+    let lanes = wallet.store().as_note_key_store()?.share_keys().await?.iter().filter(|key| key.label.starts_with("lane:")).count();
+    Ok(LANE_LEDGER_RESERVE_PETALS.saturating_mul(lanes as u64))
+}
+
 /// What an anchoring transaction pays itself, so it has an output: two
 /// tenths. It was one tenth until 2026-12-02: an output of a tenth weighs
 /// the whole storage-mass limit by itself (KIP-9), so no change output could

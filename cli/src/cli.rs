@@ -2893,11 +2893,30 @@ impl KaspaCli {
             // checked directly below — and `mature` already excludes every coin a
             // pending transaction has claimed.
             let threshold = self.auto_mint_threshold();
-            if threshold > 0 {
+            // A wallet that holds a lane keeps a fixed amount on the ledger for
+            // its anchors, and everything above it is minted as in any wallet
+            // (founder, 2026-12-02: not the whole ledger, which would only
+            // grow). If the keys cannot be read, nothing is minted this pass:
+            // minting the anchors' money away is the mistake to avoid.
+            let kept_for_lanes = kaspa_wallet_core::account::lane::ledger_reserve_for_lanes(&self.wallet()).await.ok();
+            if let (true, Some(kept)) = (threshold > 0, kept_for_lanes) {
                 // Read the coins, not the cached Balance — it is None during the
                 // window right after activation, which silently skipped minting.
                 let (mature_entries, _, _) = account.utxo_context().utxo_entries_snapshot();
                 let mature: u64 = mature_entries.iter().map(|entry| entry.amount()).sum();
+                // From here on `mature` is what is free to mint.
+                let on_ledger = mature;
+                let mature = mature.saturating_sub(kept);
+                if loud && kept > 0 && on_ledger > kept {
+                    tprintln!(
+                        self,
+                        "{}",
+                        crate::ui::dim(format!(
+                            "{} {ticker} stays on the ledger for this wallet's lane anchors; what is above it becomes notes.",
+                            kaspa_wallet_core::utils::sompi_to_kaspa_string(kept)
+                        ))
+                    );
+                }
                 if loud && mature < threshold {
                     let (_, pending, stasis) = account.utxo_context().utxo_entries_snapshot();
                     let waiting: u64 = pending.iter().chain(stasis.iter()).map(|e| e.amount()).sum();
@@ -2915,8 +2934,9 @@ impl KaspaCli {
                         // notes, which is all of them, reported once per open.
                         tprintln!(
                             self,
-                            "Nothing to mint: ledger holds {} {ticker}, threshold is {}.",
+                            "Nothing to mint: ledger holds {} {ticker}{}, threshold is {}.",
                             kaspa_wallet_core::utils::sompi_to_kaspa_string(mature),
+                            if kept > 0 { " above what it keeps" } else { "" },
                             kaspa_wallet_core::utils::sompi_to_kaspa_string(threshold)
                         );
                     }
@@ -2966,6 +2986,7 @@ impl KaspaCli {
                             secret.clone(),
                             payment_secret.clone(),
                             lane_fee_rate,
+                            kept,
                             &abortable,
                             None,
                         )
