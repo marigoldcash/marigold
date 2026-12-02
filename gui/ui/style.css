@@ -47,6 +47,13 @@ button:focus-visible { outline: 2px solid var(--petal); outline-offset: 2px; }
 .hint { color: var(--moss); font-size: 13px; }
 .error { color: var(--bad); min-height: 1.4em; }
 .ok { color: var(--ok); font-weight: 600; }
+.proof-result { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.proof-result p { margin: 4px 0; overflow-wrap: anywhere; }
+.proof-result p.sub { margin-left: 18px; }
+.proof-result p.good { color: var(--ok); font-weight: 600; }
+.proof-result p.bad { color: var(--bad); font-weight: 600; }
+.proof-result p.hint { color: var(--moss); font-size: 13px; }
+input[type="file"] { padding: 7px 8px; }
 .amount { font-size: 22px; color: var(--petal); font-variant-numeric: tabular-nums; min-height: 1.4em; margin: 4px 0 10px; }
 .qr { display: block; width: 240px; max-width: 100%; margin: 8px auto 12px; background: white; padding: 8px; border-radius: 6px; image-rendering: pixelated; }
 code { color: var(--petal); }

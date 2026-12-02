@@ -371,20 +371,18 @@ impl Lane {
     /// `lane verify <proof.ots> [record] [key <64 hex>]`.
     #[cfg(not(target_arch = "wasm32"))]
     async fn verify(&self, ctx: &Arc<KaspaCli>, argv: &[String]) -> Result<()> {
-        use kaspa_wallet_core::account::lane::check_anchor;
-        use kaspa_wallet_core::ots::{self, Attestation, FileHash, ProofFile};
+        use kaspa_wallet_service::proof::{self, Front, Question, Tone};
         let Some(proof_path) = argv.first() else {
             tprintln!(ctx, "usage: lane verify <proof.ots> [the record it is about] [key <the lane's key, 64 hex characters>]");
             return Ok(());
         };
         let bytes = std::fs::read(proof_path).map_err(|e| Error::custom(format!("cannot read {proof_path}: {e}")))?;
-        let proof = ProofFile::from_bytes(&bytes)?;
         let mut record: Option<String> = None;
         let mut expected_key: Option<[u8; 32]> = None;
         let mut words = argv[1..].iter();
         while let Some(word) = words.next() {
             if word == "key" {
-                expected_key = words.next().and_then(|k| hex::decode(k.trim()).ok()).and_then(|b| b.try_into().ok());
+                expected_key = words.next().and_then(|k| proof::parse_key(k));
                 if expected_key.is_none() {
                     tprintln!(ctx, "After 'key' comes the lane's key, 64 hex characters.");
                     return Ok(());
@@ -396,140 +394,33 @@ impl Lane {
         // The record beside the proof, if nobody named one.
         let record =
             record.or_else(|| proof_path.strip_suffix(".ots").filter(|p| std::path::Path::new(p).is_file()).map(String::from));
+        let digest = match &record {
+            Some(path) => Some(sha256_of_file(std::path::Path::new(path))?),
+            None => None,
+        };
+        // The reading, the checking and the wording are the wallet service's,
+        // shared with the desktop's "Proof" screen.
+        let question = Question {
+            proof: &bytes,
+            proof_name: proof_path,
+            record: record.as_deref().zip(digest),
+            expected_key,
+            front: Front::Terminal,
+        };
+        let lines = proof::check(&ctx.wallet(), question).await.map_err(Error::custom)?;
         tprintln!(ctx, "");
-        match (&record, proof.file_hash) {
-            (Some(path), FileHash::Sha256) => {
-                if sha256_of_file(std::path::Path::new(path))?.as_slice() != proof.digest.as_slice() {
-                    tprintln!(
-                        ctx,
-                        "{}",
-                        style(format!("{path} is NOT the record this proof is about: its fingerprint differs.")).red()
-                    );
-                    tprintln!(ctx, "");
-                    return Ok(());
-                }
-                tprintln!(ctx, "{}", style(format!("{path} is the record this proof is about.")).green());
-            }
-            (Some(_), _) => tprintln!(
-                ctx,
-                "This proof names its record by an older kind of fingerprint, which this wallet does not compute; the record was not compared."
-            ),
-            (None, _) => tprintln!(
-                ctx,
-                "The record was not given, so it was not compared. The proof is about the record with fingerprint {}.",
-                hex::encode(&proof.digest)
-            ),
-        }
-        let attestations = proof.attestations()?;
-        let has_bitcoin = attestations.iter().any(|(_, a)| matches!(a, Attestation::Bitcoin(_)));
-        let pending = attestations.iter().filter(|(_, a)| matches!(a, Attestation::Pending(_))).count();
-        let mut pending_said = false;
-        for (msg, attestation) in &attestations {
-            match attestation {
-                Attestation::Marigold(m) => {
-                    if !ctx.wallet().is_connected() {
-                        tprintln!(
-                            ctx,
-                            "Marigold: anchored in lane {} on {}. Connect ('connect') to check it against the chain.",
-                            m.lane,
-                            m.network
-                        );
-                        continue;
-                    }
-                    let here = ctx.wallet().network_id()?.to_string();
-                    if m.network != here {
-                        // A proof carried from one network to another names both.
-                        tprintln!(
-                            ctx,
-                            "Marigold ({}): anchored in lane {}. This wallet is on {here}, so that anchor was not checked.",
-                            m.network,
-                            m.lane
-                        );
-                        continue;
-                    }
-                    match check_anchor(&ctx.wallet().rpc_api(), ctx.wallet().network_id()?, m, msg).await {
-                        Ok(check) => {
-                            let when = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(check.time_ms as i64)
-                                .map(|t| t.format("%Y-%m-%d %H:%M:%S UTC").to_string())
-                                .unwrap_or_else(|| format!("{} ms", check.time_ms));
-                            tprintln!(ctx, "{}", style(format!("Marigold: anchored in lane {} on {when}.", m.lane)).green());
-                            match (check.blue, check.anchored) {
-                                (Some(false), _) => tprintln!(
-                                    ctx,
-                                    "{}",
-                                    style("  Its block is not part of the chain's accepted history: do not rely on this date.").red()
-                                ),
-                                (_, Some(true)) => tprintln!(ctx, "  Its block is under the trustees' anchor: final."),
-                                (_, Some(false)) => {
-                                    tprintln!(ctx, "  Its block is not yet under the trustees' anchor; that takes about a minute.")
-                                }
-                                _ => {}
-                            }
-                            let key_hex = hex::encode(m.lane_pk);
-                            let own = lane_key(&ctx.wallet(), &m.lane).await.ok().flatten().map(|k| k.pk);
-                            match (expected_key, own) {
-                                (Some(expected), _) if expected == m.lane_pk => tprintln!(ctx, "  Signed by the key you gave."),
-                                (Some(_), _) => {
-                                    tprintln!(ctx, "{}", style(format!("  Signed by {key_hex}, which is NOT the key you gave.")).red())
-                                }
-                                (None, Some(own)) if own == m.lane_pk => {
-                                    tprintln!(ctx, "  Signed by this wallet's key for lane {}.", m.lane)
-                                }
-                                _ => {
-                                    tprintln!(ctx, "  Signed by the key {key_hex}.");
-                                    tprintln!(
-                                        ctx,
-                                        "{}",
-                                        crate::ui::dim(format!(
-                                            "  The proof says that is lane {}'s key; compare it with the key the company publishes, or give it after 'key'.",
-                                            m.lane
-                                        ))
-                                    );
-                                }
-                            }
-                        }
-                        Err(err) => tprintln!(ctx, "{}", style(format!("Marigold: the anchor did not check out: {err}")).red()),
-                    }
-                }
-                Attestation::Bitcoin(height) => {
-                    tprintln!(
-                        ctx,
-                        "Bitcoin: block {height}. This wallet has no Bitcoin node to ask; any OpenTimestamps program checks it,"
-                    );
-                    tprintln!(ctx, "  or compare that block's merkle root with {}.", ots::bitcoin_merkle_root_hex(msg));
-                }
-                Attestation::Pending(uri) if !has_bitcoin && !pending_said => {
-                    pending_said = true;
-                    if pending == 1 {
-                        tprintln!(ctx, "Bitcoin: on its way, held by {uri}.");
-                    } else {
-                        tprintln!(ctx, "Bitcoin: on its way, held by {pending} public calendars.");
-                    }
-                    tprintln!(
-                        ctx,
-                        "{}",
-                        crate::ui::dim(format!(
-                            "  'lane upgrade {proof_path}' fetches it once it is written, usually within a few hours."
-                        ))
-                    );
-                }
-                Attestation::Pending(_) => {}
-                Attestation::Litecoin(height) => tprintln!(ctx, "Litecoin: block {height}; not checked by this wallet."),
-                Attestation::Ethereum(height) => tprintln!(ctx, "Ethereum: block {height}; not checked by this wallet."),
-                Attestation::Unknown { tag, .. } => {
-                    tprintln!(ctx, "One attestation of a kind this wallet does not know ({}) was left as it is.", hex::encode(tag))
-                }
+        for line in lines {
+            match line.tone {
+                Tone::Good => tprintln!(ctx, "{}", style(line.text).green()),
+                Tone::Bad => tprintln!(ctx, "{}", style(line.text).red()),
+                Tone::Hint => tprintln!(ctx, "{}", crate::ui::dim(line.text)),
+                Tone::Plain => tprintln!(ctx, "{}", line.text),
             }
         }
         tprintln!(ctx, "");
         Ok(())
     }
 
-    /// `lane carry <TAG> <proof.ots> ... [bitcoin]`: anchor the roots of
-    /// existing proofs again, on the network this wallet is on, and add that
-    /// anchor to each proof. It is how proofs made on a test network come
-    /// to mainnet: the old attestation stays in the file, the new one says
-    /// the same root is on this chain since today.
     #[cfg(not(target_arch = "wasm32"))]
     async fn carry(&self, ctx: &Arc<KaspaCli>, argv: &[String]) -> Result<()> {
         use kaspa_wallet_core::account::lane::anchor_and_locate;

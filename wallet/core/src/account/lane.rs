@@ -430,11 +430,7 @@ pub async fn check_anchor(
     let lane = lane_subnetwork(&attestation.lane)?;
     let block_hash = Hash::from_bytes(attestation.block);
     let txid = Hash::from_bytes(attestation.txid);
-    let block = rpc.get_block(block_hash, true).await.map_err(|_| {
-        Error::Custom(format!(
-            "this computer's copy of the network does not hold block {block_hash}: it is older than an ordinary copy keeps. An archival node has it"
-        ))
-    })?;
+    let block = rpc.get_block(block_hash, true).await.map_err(|_| Error::AnchorBlockNotHeld(block_hash.to_string()))?;
     let tx = block.transactions.iter().find(|tx| rpc_transaction_id(tx) == Some(txid)).ok_or_else(|| {
         Error::Custom(format!("block {block_hash} does not hold transaction {txid}: the proof does not match the chain"))
     })?;

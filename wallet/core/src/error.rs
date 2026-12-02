@@ -280,6 +280,13 @@ pub enum Error {
     #[error("Storage mass exceeds maximum")]
     StorageMassExceedsMaximumTransactionMass { storage_mass: u64 },
 
+    /// A proof names a block the node asked no longer holds: nothing is
+    /// wrong with the proof, the node is not an archival one.
+    #[error(
+        "this computer's copy of the network does not hold block {0}: it is older than an ordinary copy keeps. An archival node has it"
+    )]
+    AnchorBlockNotHeld(String),
+
     #[error("Invalid range {0}..{1}")]
     InvalidRange(u64, u64),
 

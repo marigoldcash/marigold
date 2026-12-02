@@ -478,6 +478,34 @@ async fn take(state: State<'_, App>, code: String) -> Result<String, String> {
 }
 
 /// The open wallet's 24 words, shown again only against its password.
+/// Checks a proof file against the network: the "Proof" screen. The window
+/// reads the two files itself and hands over the proof's bytes and the
+/// record's SHA-256 (or its bytes, where the window cannot hash), so no path
+/// on this computer is opened from here; the service does the rest, the same
+/// code as the terminal's `lane verify`.
+#[tauri::command]
+async fn check_proof(
+    state: State<'_, App>,
+    proof: String,
+    proof_name: String,
+    record_name: Option<String>,
+    record_sha256: Option<String>,
+    record: Option<String>,
+    key: Option<String>,
+) -> Result<Vec<kaspa_cli_lib::serve::ProofLine>, String> {
+    use base64::Engine;
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let proof = b64.decode(proof.as_bytes()).map_err(|_| "The proof could not be read; choose it again.".to_string())?;
+    let record = match record {
+        Some(text) => Some(b64.decode(text.as_bytes()).map_err(|_| "The record could not be read; choose it again.".to_string())?),
+        None => None,
+    };
+    with_service(&state, |s| async move {
+        s.check_proof(&proof, &proof_name, record_name.as_deref(), record_sha256.as_deref(), record.as_deref(), key.as_deref()).await
+    })
+    .await
+}
+
 #[tauri::command]
 async fn words(state: State<'_, App>, password: String) -> Result<String, String> {
     with_service(&state, |s| async move { s.recovery_words(Secret::from(password)).await }).await
@@ -591,6 +619,7 @@ fn main() {
             give,
             share_key,
             words,
+            check_proof,
             request,
             wait_request,
             qr,

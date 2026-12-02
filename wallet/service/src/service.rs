@@ -502,6 +502,45 @@ impl WalletService {
     /// The wallet's 24 recovery words, against the password given now: a wrong
     /// one cannot open the vault, so nothing is shown. For the desktop wallet;
     /// the bot never offers this.
+    /// Checks a proof file for the desktop's "Proof" screen
+    /// ([`crate::proof::check`], the code behind the terminal's `lane
+    /// verify`). The record comes as its SHA-256 in hex, or as its bytes
+    /// where the window could not hash it.
+    pub async fn check_proof(
+        &self,
+        proof: &[u8],
+        proof_name: &str,
+        record_name: Option<&str>,
+        record_sha256: Option<&str>,
+        record_bytes: Option<&[u8]>,
+        key: Option<&str>,
+    ) -> std::result::Result<Vec<crate::proof::Line>, String> {
+        use sha2::Digest;
+        let digest: Option<[u8; 32]> = match (record_sha256, record_bytes) {
+            (Some(hex_text), _) => Some(crate::proof::parse_key(hex_text).ok_or("The record could not be read; choose it again.")?),
+            (None, Some(bytes)) => Some(sha2::Sha256::digest(bytes).into()),
+            (None, None) => None,
+        };
+        let expected_key = match key.map(str::trim).filter(|k| !k.is_empty()) {
+            Some(text) => Some(
+                crate::proof::parse_key(text)
+                    .ok_or("That is not a key: a company's key is 64 characters, the digits 0 to 9 and the letters a to f.")?,
+            ),
+            None => None,
+        };
+        let question = crate::proof::Question {
+            proof,
+            proof_name,
+            record: digest.map(|digest| (record_name.unwrap_or("The record"), digest)),
+            expected_key,
+            front: crate::proof::Front::Desktop,
+        };
+        crate::proof::check(&self.wallet, question).await.map_err(|_| {
+            "That file is not a proof. A proof's name ends in .ots: choose it in the first box, and the record in the second."
+                .to_string()
+        })
+    }
+
     pub async fn recovery_words(&self, password: Secret) -> std::result::Result<String, String> {
         let store = self.wallet.store().as_note_key_store().map_err(|e| e.to_string())?;
         // `recovery_words` alone would answer from the key an open wallet already holds, whatever

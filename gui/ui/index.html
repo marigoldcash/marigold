@@ -134,6 +134,7 @@
       <button data-tab="pay" class="tab">Pay</button>
       <button data-tab="request" class="tab">Request</button>
       <button data-tab="give" class="tab">Give</button>
+      <button data-tab="proof" class="tab">Proof</button>
       <button data-tab="backup" class="tab">Backup</button>
       <button data-tab="status" class="tab">Status</button>
     </nav>
@@ -220,6 +221,26 @@
         <p id="request-watch" class="hint">Watching for the payment…</p>
         <p id="request-paid" class="ok" hidden></p>
       </div>
+    </div>
+
+    <div id="tab-proof" class="tab-panel" hidden>
+      <h1>Check a proof</h1>
+      <p class="hint">A company that registers its records on Marigold gives you two files: the record, and a small proof whose name ends in .ots. Here you see whether the record is the one that was registered, and when. The record itself never leaves this computer.</p>
+      <label>The proof (its name ends in .ots)
+        <input id="proof-file" type="file" accept=".ots">
+      </label>
+      <label>The record it is about
+        <input id="proof-record" type="file">
+      </label>
+      <details class="fine">
+        <summary>Advanced</summary>
+        <label>The company's key, if it gave you one: 64 characters
+          <input id="proof-key" autocomplete="off" spellcheck="false">
+        </label>
+      </details>
+      <button id="proof-check" class="primary">Check</button>
+      <p id="proof-error" class="error"></p>
+      <div id="proof-result" class="proof-result" hidden></div>
     </div>
 
     <div id="tab-backup" class="tab-panel wide" hidden>

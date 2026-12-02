@@ -340,6 +340,40 @@ $("take").addEventListener("click", async () => {
   } catch (e) { $("pay-error").textContent = String(e); }
   $("take").disabled = false;
 });
+// Check a proof: the window reads the two files; only the small proof and the
+// record's fingerprint go to the wallet, never the record.
+function toBase64(bytes) {
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(text);
+}
+function toHex(buffer) { return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join(""); }
+for (const id of ["proof-file", "proof-record", "proof-key"]) $(id).addEventListener("input", () => { $("proof-result").hidden = true; $("proof-error").textContent = ""; });
+$("proof-check").addEventListener("click", async () => {
+  const proofFile = $("proof-file").files[0], recordFile = $("proof-record").files[0];
+  $("proof-error").textContent = ""; $("proof-result").hidden = true; $("proof-result").replaceChildren();
+  if (!proofFile) { $("proof-error").textContent = "Choose the proof first: the file whose name ends in .ots."; return; }
+  if (proofFile.size > 1048576) { $("proof-error").textContent = "That file is too large to be a proof. A proof is a small file whose name ends in .ots; the record goes in the second box."; return; }
+  $("proof-check").disabled = true; $("proof-check").textContent = "Checking…";
+  try {
+    const args = { proof: toBase64(new Uint8Array(await proofFile.arrayBuffer())), proofName: proofFile.name, recordName: null, recordSha256: null, record: null, key: $("proof-key").value.trim() || null };
+    if (recordFile) {
+      args.recordName = recordFile.name;
+      const bytes = await recordFile.arrayBuffer();
+      if (window.crypto && window.crypto.subtle) args.recordSha256 = toHex(await window.crypto.subtle.digest("SHA-256", bytes));
+      else args.record = toBase64(new Uint8Array(bytes));
+    }
+    const lines = await invoke("check_proof", args);
+    for (const line of lines) {
+      const p = document.createElement("p");
+      p.className = line.tone + (line.text.startsWith("  ") ? " sub" : "");
+      p.textContent = line.text.trim();
+      $("proof-result").append(p);
+    }
+    $("proof-result").hidden = false;
+  } catch (e) { $("proof-error").textContent = String(e); }
+  $("proof-check").disabled = false; $("proof-check").textContent = "Check";
+});
 $("copy-receipt").dataset.label = "Copy the receipt";
 $("copy-receipt").addEventListener("click", () => copy($("receipt").value, $("copy-receipt"), "Copied"));
 

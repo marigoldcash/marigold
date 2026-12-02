@@ -19,6 +19,7 @@ use std::time::Duration;
 
 // The service and the opening of a session moved to the wallet service crate
 // (PH-M1c); the paths `kaspa_cli_lib::serve::{WalletService, Session, ...}` stay.
+pub use kaspa_wallet_service::proof::Line as ProofLine;
 pub use kaspa_wallet_service::service::{LocalMiner, Paid, Say, WalletService};
 pub use kaspa_wallet_service::session::{Session, SessionOptions};
 

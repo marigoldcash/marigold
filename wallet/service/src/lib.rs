@@ -17,6 +17,8 @@ pub mod ffi;
 pub mod format;
 pub mod policy;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod proof;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod providers;
 pub mod result;
 #[cfg(not(target_arch = "wasm32"))]
