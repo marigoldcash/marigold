@@ -89,6 +89,7 @@ mod imports;
 pub mod light;
 pub mod message;
 pub mod metrics;
+pub mod ots;
 pub mod prelude;
 pub mod result;
 pub mod rpc;

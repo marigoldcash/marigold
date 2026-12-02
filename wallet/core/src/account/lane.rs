@@ -325,6 +325,119 @@ pub async fn anchor(
     last.ok_or_else(|| Error::Custom("the anchor produced no transaction".to_string()))
 }
 
+/// The lane's subnetwork for a tag as text.
+pub fn lane_subnetwork(tag: &str) -> Result<SubnetworkId> {
+    let parsed = LaneClaim::parse_tag(tag)?;
+    SubnetworkId::from_tag(LaneClaim { tag: parsed, pk: [0; 32], label: String::new() }.tag_text().as_bytes())
+        .ok_or_else(|| Error::Custom("not a lane".to_string()))
+}
+
+/// How long [`anchor_and_locate`] waits for the anchor's block.
+const LOCATE_TRIES: usize = 120;
+
+/// Anchor `root` as [`anchor`] does, then find the block that carries the
+/// transaction. A node keeps no index of transactions, so a proof names the
+/// block (`ots::MarigoldAttestation`), and the block is looked for here,
+/// among the blocks that came after the anchor was sent.
+pub async fn anchor_and_locate(
+    account: Arc<dyn Account>,
+    wallet_secret: Secret,
+    payment_secret: Option<Secret>,
+    tag: &str,
+    root: [u8; 32],
+) -> Result<(Hash, Hash)> {
+    let rpc = account.wallet().rpc_api();
+    // Start a few chain blocks back: a block mined beside the tip rather
+    // than after it is then still among the ones looked through.
+    let mut low = rpc.get_sink().await?.sink;
+    for _ in 0..5 {
+        match rpc.get_block(low, false).await.ok().and_then(|b| b.verbose_data).map(|v| v.selected_parent_hash) {
+            Some(parent) if parent != Hash::default() => low = parent,
+            _ => break,
+        }
+    }
+    let txid = anchor(account, wallet_secret, payment_secret, tag, root).await?;
+    for _ in 0..LOCATE_TRIES {
+        workflow_core::task::sleep(std::time::Duration::from_secs(1)).await;
+        let Ok(found) = rpc.get_blocks(Some(low), true, true).await else { continue };
+        for block in &found.blocks {
+            if block.transactions.iter().any(|tx| rpc_transaction_id(tx) == Some(txid)) {
+                return Ok((txid, block.header.hash));
+            }
+        }
+    }
+    Err(Error::Custom(format!(
+        "the anchor was sent as transaction {txid}, but its block did not show up within two minutes; the root is anchored, the proof files were not written"
+    )))
+}
+
+fn rpc_transaction_id(tx: &kaspa_rpc_core::RpcTransaction) -> Option<Hash> {
+    match &tx.verbose_data {
+        Some(verbose) => Some(verbose.transaction_id),
+        None => kaspa_consensus_core::tx::Transaction::try_from(tx.clone()).ok().map(|t| t.id()),
+    }
+}
+
+/// What the chain says about an anchor a proof names.
+#[derive(Clone, Debug)]
+pub struct AnchorCheck {
+    /// The block's time, in milliseconds since 1970: when the root existed at the latest.
+    pub time_ms: u64,
+    pub daa_score: u64,
+    /// Whether the block is part of the chain's accepted history, where the node could say.
+    pub blue: Option<bool>,
+    /// Whether the block is at or under the trustees' latest anchor, and so final.
+    pub anchored: Option<bool>,
+}
+
+/// Check a proof's Marigold attestation against the chain: the block it
+/// names holds the transaction it names, that transaction is in the lane it
+/// names, its payload carries `root`, and the payload is signed by the key
+/// the proof names. Whether that key is the lane's registered one is the
+/// registry's to say, not this function's.
+pub async fn check_anchor(
+    rpc: &Arc<DynRpcApi>,
+    network_id: NetworkId,
+    attestation: &crate::ots::MarigoldAttestation,
+    root: &[u8],
+) -> Result<AnchorCheck> {
+    if attestation.network != network_id.to_string() {
+        return Err(Error::Custom(format!(
+            "this proof is for {}, and the wallet is on {network_id}: connect to that network to check it",
+            attestation.network
+        )));
+    }
+    let root: [u8; 32] =
+        root.try_into().map_err(|_| Error::Custom("an anchored root is 32 bytes; this proof attests something else".to_string()))?;
+    let lane = lane_subnetwork(&attestation.lane)?;
+    let block_hash = Hash::from_bytes(attestation.block);
+    let txid = Hash::from_bytes(attestation.txid);
+    let block = rpc.get_block(block_hash, true).await.map_err(|_| {
+        Error::Custom(format!(
+            "this computer's copy of the network does not hold block {block_hash}: it is older than an ordinary copy keeps. An archival node has it"
+        ))
+    })?;
+    let tx = block.transactions.iter().find(|tx| rpc_transaction_id(tx) == Some(txid)).ok_or_else(|| {
+        Error::Custom(format!("block {block_hash} does not hold transaction {txid}: the proof does not match the chain"))
+    })?;
+    if tx.subnetwork_id != lane {
+        return Err(Error::Custom(format!("transaction {txid} is not in lane {}", attestation.lane)));
+    }
+    let payload = AnchorPayload::decode(&tx.payload)?;
+    if payload.root != root {
+        return Err(Error::Custom("the anchor on the chain carries a different root than this proof leads to".to_string()));
+    }
+    payload.verify(&lane, &attestation.lane_pk)?;
+    let blue = rpc.get_current_block_color(block_hash).await.ok().map(|c| c.blue);
+    let anchored = rpc
+        .get_finality_anchor_status()
+        .await
+        .ok()
+        .filter(|s| s.has_anchor)
+        .map(|s| s.latest_anchored_daa_score >= block.header.daa_score);
+    Ok(AnchorCheck { time_ms: block.header.timestamp, daa_score: block.header.daa_score, blue, anchored })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

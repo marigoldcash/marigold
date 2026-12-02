@@ -94,7 +94,7 @@ This is the part that must hold regardless of the gateway's existence — a veri
 ## Non-goals
 
 - The gateway never sees documents, only digests. It stores `(root, label, txid)` for idempotency and lookup — nothing else.
-- No batching inside the gateway: one `POST` = one root = one transaction. Batching (Merkle-tree construction) is the integrator's side, by design — it keeps the gateway trivial and the proof format under the integrator's control.
+- No batching inside the gateway: one `POST` = one root = one transaction. Batching (Merkle-tree construction) is the integrator's side, by design — it keeps the gateway trivial. The proof format is the integrator's to choose, and the recommended one since 2026-12-02 is the OpenTimestamps file with Marigold's attestation ([OTS-PROOFS.md](OTS-PROOFS.md)): one file per record that any OpenTimestamps program reads, which the terminal wallet's `lane stamp` writes today.
 - Not a general-purpose RPC proxy. Anything beyond anchor/lookup uses the node's own RPC surfaces.
 
 ## Resolved (formerly OPEN)
@@ -106,3 +106,4 @@ This is the part that must hold regardless of the gateway's existence — a veri
 
 3. Rate limits (proposal: 60 submissions/day per integrator — monthly batching needs 1).
 4. Whether `GET /v0/anchors/{root}` should also return a merkle-independent chain-inclusion proof blob (KIP-21 lane proofs exist on the node; probably overkill for v1).
+5. `GET /v0/anchors/{root}` returning the root's part of an OpenTimestamps proof ([OTS-PROOFS.md](OTS-PROOFS.md)): Marigold's attestation, with the anchor's block, and on a test network the public calendars' pending attestations, so an integrator on a constrained runtime only has to put its own Merkle path in front.

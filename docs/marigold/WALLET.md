@@ -257,6 +257,24 @@ Three things a notes-only wallet meets that a ledger wallet does not:
 
 `auto on` still works: the password is checked against the vault key instead of an account key, and housekeeping tidies notes (ten of a size into one larger) while the ledger steps stay off.
 
+## 13. A company's lane: proof files (2026-12-02)
+
+A company that holds a lane (`lane key <TAG>`, `lane claim <TAG>`; [LANE-REGISTRY.md](LANE-REGISTRY.md)) anchors a batch of records with one command, and gets one proof file per record to hand to that record's holder. The file is a standard OpenTimestamps proof with Marigold's attestation in it; [OTS-PROOFS.md](OTS-PROOFS.md) is the specification.
+
+```
+lane stamp T360 sheet-1.pdf sheet-2.pdf sheet-3.pdf
+lane verify sheet-2.pdf.ots sheet-2.pdf
+lane upgrade sheet-1.pdf.ots sheet-2.pdf.ots sheet-3.pdf.ots
+lane carry T360 sheet-1.pdf.ots sheet-2.pdf.ots sheet-3.pdf.ots
+```
+
+- **`lane stamp <TAG> <file> ...`** hashes each file (or takes a SHA-256 digest of 64 hex characters in a file's place), anchors one root over all of them in the lane, and writes `<file>.ots` beside each. A proof that exists is never written over. On a test network the root also goes to the public OpenTimestamps calendars, so the proof gets a date from Bitcoin as well; the word `no-bitcoin` leaves that out. On mainnet it is the other way round: Marigold alone, unless the word `bitcoin` follows.
+- **`lane verify <proof.ots> [<the record>]`** needs no lane and no key: it says whether the record is the one the proof was made for, when and in which lane the root was anchored, whether that is final, and which key signed it. `key <64 hex>` at the end compares that key with the one the company published. A Bitcoin attestation is named with its block's height and the merkle root to compare; this wallet has no Bitcoin node to check it against.
+- **`lane upgrade <proof.ots> ...`** asks the calendars for the finished Bitcoin path, a few hours after the stamp, and writes it into the file. Any OpenTimestamps program does the same.
+- **`lane carry <TAG> <proof.ots> ...`** is for proofs made on another network, a test network's above all: it anchors their roots again in the same lane on the network the wallet is on, and adds that anchor to each file. The file as it was stays beside it with `.bak` added.
+
+An anchor pays two tenths of a coin from the ledger back to the wallet itself, so it costs the network fee only; the ledger needs about 0.22 for one. Turn automatic minting off in a wallet that anchors (`auto off`), or the housekeeping mints the ledger into notes between anchors.
+
 ## Gotchas found while writing this (2026-08-17)
 
 - **`marigold-cli` genuinely cannot be driven by piped stdin** (NOTES.md's P0.3 finding still holds — it needs a real TTY, crossterm raw mode). This walkthrough was validated with `pexpect` (a Python pty-driving library, already available in this environment), which allocates a real pseudo-terminal and sends literal `\r` (not `\n` — crossterm raw mode doesn't do the newline translation a cooked TTY would) for Enter. Useful precedent for any future automated CLI validation.
