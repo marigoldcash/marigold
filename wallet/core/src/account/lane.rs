@@ -277,11 +277,15 @@ pub async fn lane_key_or_new(
     wallet.store().as_note_key_store()?.add_share_key(wallet_secret, &lane_key_label(tag)).await
 }
 
-/// What an anchoring transaction pays itself, so it has an output: a tenth.
-pub const ANCHOR_SELF_PAYMENT_PETALS: u64 = 10_000_000;
+/// What an anchoring transaction pays itself, so it has an output: two
+/// tenths. It was one tenth until 2026-12-02: an output of a tenth weighs
+/// the whole storage-mass limit by itself (KIP-9), so no change output could
+/// ride beside it, and whatever the transaction's inputs held above the
+/// tenth went to the fee. Two tenths leave room for the change.
+pub const ANCHOR_SELF_PAYMENT_PETALS: u64 = 20_000_000;
 
 /// Anchor `root` in the lane of `tag`, signed with the wallet's key for that
-/// lane: one transaction in the lane's subnetwork, paying a tenth to this
+/// lane: one transaction in the lane's subnetwork, paying two tenths to this
 /// wallet's own address plus the network fee. Returns the transaction id,
 /// which is what a record holder is given alongside their proof.
 pub async fn anchor(

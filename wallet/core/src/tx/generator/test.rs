@@ -671,6 +671,32 @@ fn test_generator_dust_1_1() -> Result<()> {
     Ok(())
 }
 
+/// A small payment from a large coin: the payment's output weighs the whole
+/// storage-mass limit, so the change cannot ride beside it. The change is
+/// most of the coin and must never go to the fee; the transaction is refused
+/// (2026-12-02: an anchor paying a tenth from a coin of 2 gave 1.9 away).
+#[test]
+fn test_generator_large_change_is_never_absorbed_to_fees() -> Result<()> {
+    let generator =
+        generator(test_network_id(), &[2.0], &[], None, Fees::sender(Kaspa(0.0)), [(output_address, Kaspa(0.1))].as_slice())?;
+    match generator.generate_transaction() {
+        Err(Error::StorageMassExceedsMaximumTransactionMass { .. }) => {}
+        Ok(Some(pt)) => panic!("the change went to the fee: {} petals of fees on a payment of a tenth", pt.fees()),
+        other => panic!("expected a refusal, got {:?}", other.map(|pt| pt.map(|pt| pt.fees()))),
+    }
+    // Two tenths leave room for the change, and it is kept.
+    generator_ok(&[2.0], 0.2);
+    Ok(())
+}
+
+fn generator_ok(coins: &[f64], pay: f64) {
+    let generator =
+        generator(test_network_id(), coins, &[], None, Fees::sender(Kaspa(0.0)), [(output_address, Kaspa(pay))].as_slice()).unwrap();
+    let pt = generator.generate_transaction().unwrap().expect("a transaction");
+    assert_eq!(pt.transaction().outputs.len(), 2, "the payment and its change");
+    assert!(pt.fees() < 1_000_000, "fees of {} petals", pt.fees());
+}
+
 #[test]
 fn test_generator_inputs_2_outputs_2_fees_exclude() -> Result<()> {
     generator(

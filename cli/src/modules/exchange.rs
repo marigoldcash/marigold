@@ -130,7 +130,7 @@ impl Exchange {
         };
 
         // let ctx_ = ctx.clone();
-        let (summary, _ids) = account
+        let sent = account
             .send(
                 outputs.into(),
                 fee_rate,
@@ -143,7 +143,24 @@ impl Exchange {
                     // tprintln!(ctx_, "Sending transaction: {}", ptx.id());
                 })),
             )
-            .await?;
+            .await;
+        // A small payment from a large coin: the network's rule on small
+        // outputs leaves no room for the change beside it, and the builder
+        // refuses rather than give the change to the miner (INCIDENTS,
+        // 2026-12-02). Say so in plain words; notes pay any amount.
+        let (summary, _ids) = match sent {
+            Err(kaspa_wallet_core::error::Error::StorageMassExceedsMaximumTransactionMass { .. }) => {
+                tprintln!(ctx, "");
+                tpara!(
+                    ctx,
+                    "Nothing was sent. A payment this small cannot leave the ledger without losing the change, so the wallet did not make it. \
+                    Turn the ledger's money into notes first ('mint all'), then pay again: notes pay any amount."
+                );
+                tprintln!(ctx, "");
+                return Ok(());
+            }
+            other => other?,
+        };
 
         tprintln!(ctx, "Send - {summary}");
         tprintln!(ctx, "\nSending {} {ticker} to {address}, tx ids:", sompi_to_kaspa_string(amount_sompi));

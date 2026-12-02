@@ -79,6 +79,13 @@ use std::collections::VecDeque;
 // and the total mass is below this threshold (as well as
 // other conditions), we attempt to accumulate additional
 // inputs to reduce storage mass/fees
+/// The most change a transaction may give to its fee because an output for
+/// it would be too heavy (KIP-9's storage mass): two tenths of a coin. Change
+/// that is too heavy on its own is under one tenth; the margin covers the
+/// other outputs' share. Larger change is never given up: the transaction is
+/// refused instead.
+const MAX_ABSORBED_CHANGE: u64 = 20_000_000;
+
 const TRANSACTION_MASS_BOUNDARY_FOR_ADDITIONAL_INPUT_ACCUMULATION: u64 = MAXIMUM_STANDARD_TRANSACTION_MASS / 5 * 4;
 
 /// The relay floor in sompi per gram; a requested rate under it is a deliberate
@@ -977,6 +984,19 @@ impl Generator {
                 // of five million coins). Such change goes to the fee instead
                 // — it is under a tenth of a coin by construction, and on the
                 // own lane the fee comes back anyway.
+                //
+                // "Under a tenth of a coin by construction" held for change
+                // that is too heavy on its own. It did not hold when the
+                // payment itself was small: an output of a tenth weighs the
+                // whole limit, any change at all then tips the transaction
+                // over, and all of it went to the fee, whatever its size. An
+                // anchor paying itself a tenth from a coin of 2 gave 1.9 to
+                // the miner (found 2026-12-02). So the rule is now what its
+                // comment said: only change of at most
+                // `MAX_ABSORBED_CHANGE` is given up; anything larger is
+                // refused with "storage mass exceeds maximum" instead. The
+                // check sits after this whole expression, since more than
+                // one of its branches gives change up.
                 if storage_mass_with_change > MAXIMUM_STANDARD_TRANSACTION_MASS
                     && storage_mass_without_change <= MAXIMUM_STANDARD_TRANSACTION_MASS
                 {
@@ -1025,6 +1045,17 @@ impl Generator {
                 }
             }
         };
+
+        // Change is given to the fee only when it is small. A payment whose
+        // change is large and cannot be carried is refused, never paid for
+        // with the change.
+        let change_given_up =
+            if absorb_change_to_fees { data.aggregate_input_value.saturating_sub(transaction_target_value) } else { 0 };
+        if change_given_up > MAX_ABSORBED_CHANGE {
+            let with_change =
+                calc.calc_storage_mass_output_harmonic_single(change_given_up) + self.inner.final_transaction_outputs_harmonic;
+            return Err(Error::StorageMassExceedsMaximumTransactionMass { storage_mass: self.calc_storage_mass(data, with_change) });
+        }
 
         if storage_mass > MAXIMUM_STANDARD_TRANSACTION_MASS {
             Err(Error::StorageMassExceedsMaximumTransactionMass { storage_mass })
