@@ -763,6 +763,130 @@ async fn daemon_rejects_transactions_with_inconsistent_input_mass_and_version() 
     kaspad.shutdown();
 }
 
+/// Long lanes at a node's own door (PLAN P9.4j): a transaction in a lane
+/// whose tag is longer than five bytes is turned away before the activation
+/// score and, from it, taken into the mempool, mined, and its output is in the
+/// coin set. A five-byte lane is taken on both sides of the score.
+#[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+async fn daemon_long_lanes_open_at_their_score_test() {
+    init_allocator_with_default_settings();
+    kaspa_core::log::try_init_logger("INFO");
+
+    // Wide lanes from the first block, long lanes from DAA score 40.
+    const LONG_LANES_SCORE: u64 = 40;
+    let params_file = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/params/long_lanes_test_params.json");
+    let args = Args {
+        simnet: true,
+        unsafe_rpc: true,
+        enable_unsynced_mining: true,
+        disable_upnp: true,
+        disable_dns_seeding: true,
+        utxoindex: true,
+        outbound_target: 0,
+        override_params_file: Some(params_file.to_string_lossy().to_string()),
+        ..Default::default()
+    };
+    let mut kaspad = Daemon::new_random_with_args(args, 10);
+    let rpc_client = kaspad.start().await;
+
+    let (miner_sk, miner_pk) = secp256k1::generate_keypair(&mut thread_rng());
+    let miner_address =
+        Address::new(kaspad.network.into(), kaspa_addresses::Version::PubKey, &miner_pk.x_only_public_key().0.serialize());
+    let pay_spk = pay_to_address_script(&miner_address);
+    let miner_schnorr_key = secp256k1::Keypair::from_secret_key(secp256k1::SECP256K1, &miner_sk);
+
+    async fn mine(client: &GrpcClient, address: &Address, blocks: u64) {
+        for _ in 0..blocks {
+            let template = client.get_block_template(address.clone(), vec![]).await.unwrap();
+            client.submit_block(template.block, false).await.unwrap();
+        }
+    }
+    async fn score(client: &GrpcClient) -> u64 {
+        client.get_server_info().await.unwrap().virtual_daa_score
+    }
+
+    mine(&rpc_client, &miner_address, 8).await;
+    let utxos = fetch_spendable_utxos(&rpc_client, miner_address.clone(), 0).await;
+    assert!(utxos.len() >= 4, "expected four spendable coins, found {}", utxos.len());
+
+    // An anchor-shaped transaction: one coin in, one out, a payload, in `lane`.
+    let lane_tx = |lane: SubnetworkId, coin: &(TransactionOutpoint, UtxoEntry)| {
+        let value = coin.1.amount.checked_sub(100_000_000).expect("a coin larger than the fee");
+        let tx = Transaction::new(
+            TX_VERSION_TOCCATA,
+            vec![TransactionInput {
+                previous_outpoint: coin.0,
+                signature_script: vec![],
+                sequence: 0,
+                compute_commit: ComputeBudget(0).into(),
+            }],
+            vec![TransactionOutput { value, script_public_key: pay_spk.clone(), covenant: None }],
+            0,
+            lane,
+            0,
+            vec![0xab; 97],
+        );
+        sign(MutableTransaction::with_entries(tx, vec![coin.1.clone()]), miner_schnorr_key).tx
+    };
+    let five = SubnetworkId::from_tag(b"ACMEX").unwrap();
+    let hong_kong = SubnetworkId::from_tag(b"0700.HK").unwrap();
+    let shanghai = SubnetworkId::from_tag(b"600519.XSHG").unwrap();
+    let sixteen = SubnetworkId::from_tag(b"ABCDEFGH.IJKLMNO").unwrap();
+
+    // Before the score: five bytes are a lane, more are not.
+    assert!(score(&rpc_client).await < LONG_LANES_SCORE - 10, "the test's first blocks must end well before the score");
+    let early = lane_tx(five, &utxos[0]);
+    rpc_client.submit_transaction((&early).into(), false).await.expect("a five-byte lane is a lane before long lanes");
+    let refused = rpc_client
+        .submit_transaction((&lane_tx(shanghai, &utxos[1])).into(), false)
+        .await
+        .expect_err("a longer lane is not a lane before the score");
+    assert!(refused.to_string().contains("is neither native nor coinbase"), "refused for its lane, not for something else: {refused}");
+
+    // Past the score.
+    while score(&rpc_client).await < LONG_LANES_SCORE + 2 {
+        mine(&rpc_client, &miner_address, 4).await;
+    }
+    let late = [lane_tx(shanghai, &utxos[1]), lane_tx(hong_kong, &utxos[2]), lane_tx(sixteen, &utxos[3])];
+    for tx in &late {
+        rpc_client.submit_transaction(tx.into(), false).await.expect("a lane of up to sixteen bytes is a lane from the score");
+    }
+    // An id that reaches into the last four bytes is not a lane under any rule.
+    let fresh = fetch_spendable_utxos(&rpc_client, miner_address.clone(), 0).await;
+    let unspent = fresh.iter().find(|coin| !utxos[..4].iter().any(|used| used.0 == coin.0)).expect("a coin not used above");
+    let mut seventeen = sixteen.into_bytes();
+    seventeen[16] = b'Z';
+    assert!(rpc_client.submit_transaction((&lane_tx(SubnetworkId::from_bytes(seventeen), unspent)).into(), false).await.is_err());
+
+    // Mined: each transaction leaves the mempool and its output is a coin.
+    mine(&rpc_client, &miner_address, 12).await;
+    for tx in late.iter().chain([&early]) {
+        let (client, id) = (rpc_client.clone(), tx.id());
+        wait_for(
+            50,
+            100,
+            move || {
+                let client = client.clone();
+                Box::pin(async move { client.get_mempool_entry(id, false, false).await.is_err() })
+            },
+            "a lane transaction did not leave the mempool",
+        )
+        .await;
+    }
+    mine(&rpc_client, &miner_address, 12).await;
+    let coins = rpc_client.get_utxos_by_addresses(vec![miner_address.clone()]).await.unwrap();
+    for tx in late.iter().chain([&early]) {
+        assert!(
+            coins.iter().any(|coin| coin.outpoint.transaction_id == tx.id()),
+            "the output of the transaction in lane {:?} is in the coin set",
+            String::from_utf8_lossy(tx.subnetwork_id.tag())
+        );
+    }
+
+    rpc_client.disconnect().await.unwrap();
+    kaspad.shutdown();
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
 async fn daemon_pruning_seqcommit_sync_test() {
     init_allocator_with_default_settings();
