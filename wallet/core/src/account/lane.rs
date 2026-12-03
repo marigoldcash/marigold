@@ -93,8 +93,19 @@ impl LaneClaim {
     pub fn parse_tag(text: &str) -> Result<[u8; SUBNETWORK_TAG_LEN]> {
         let upper = text.trim().to_ascii_uppercase();
         if !Self::tag_is_well_formed(upper.as_bytes()) {
+            // Kept short, and what was typed cut at twenty bytes: the
+            // terminal shows a message of up to 160 bytes as it is and
+            // replaces a longer one with "That did not work".
+            let mut typed = String::new();
+            for c in text.trim().chars() {
+                if typed.len() + c.len_utf8() > 20 {
+                    break;
+                }
+                typed.push(c);
+            }
+            let more = if typed.len() < text.trim().len() { "…" } else { "" };
             return Err(Error::Custom(format!(
-                "a lane tag is two to sixteen characters: letters, digits, the dot and the hyphen, starting with a letter or a digit, like ACME or 0700.HK — '{text}' is not"
+                "a lane tag is two to sixteen letters, digits, dots or hyphens, starting with a letter or a digit, like ACME or 0700.HK — '{typed}{more}' is not"
             )));
         }
         if RESERVED_TAGS.contains(&upper.as_str()) {
@@ -584,6 +595,11 @@ mod tests {
         let sixteen = LaneClaim::parse_tag("ABCDEFGH.IJKLMNO").unwrap();
         assert_eq!(LaneClaim::rule(&sixteen), LaneRule::Long);
         assert!(LaneClaim::parse_tag("ABCDEFGH.IJKLMNOP").is_err(), "seventeen is one too many");
+        // The refusal is one the terminal shows as it is, whatever was typed.
+        for typed in ["ABCDEFGH.IJKLMNOP".to_string(), "X".repeat(300), "é".repeat(40)] {
+            let said = LaneClaim::parse_tag(&typed).unwrap_err().to_string();
+            assert!(said.len() <= 160, "{} bytes: {said}", said.len());
+        }
         assert!(LaneClaim::parse_tag("f").is_err(), "one character is the shape of the network's own ids");
         for bad in [".HK", "-A", "AB CD", "M&M.NS", "BRK/B", "WALMEX*", "ÅB", "AB_C"] {
             assert!(LaneClaim::parse_tag(bad).is_err(), "{bad}");
