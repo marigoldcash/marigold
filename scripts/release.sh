@@ -37,7 +37,7 @@ R=marigoldcash/marigold; W=marigoldcash/marigold-wallet
 
 scripts/bump-version.sh release >/dev/null
 V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
-git add Cargo.toml Cargo.lock gui/Cargo.toml gui/tauri.conf.json
+git add Cargo.toml Cargo.lock gui/Cargo.toml gui/Cargo.lock gui/tauri.conf.json
 git commit -q -m "build: version $V" && git tag "v$V" && git push -q origin main && git push -q origin "v$V" && echo "tagged v$V"
 
 (cd "$WALLET_REPO" && git pull -q && sed -i "s/${PREV}/v$V/g" Dockerfile README.md && git add Dockerfile README.md && git commit -q -m "v$V" && git push -q && echo "wallet repository pushed")
