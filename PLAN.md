@@ -6,7 +6,7 @@ I have an idea for a coin that I want to build either on top off or forked out o
 
 ---
 
-Below follows a tick-offable plan for a **non-shielded, very simplistic fixed-denomination transparent bearer-note coin** — "digital cash with a fully auditable chain" build step by step as a fork of rusty-kaspa. Written so that each step is small enough to be executed correctly by a less capable coder in a single coding session.
+Below follows a tick-offable plan for a **non-shielded, very simplistic fixed-denomination transparent bearer-note coin** — "digital cash for everyday use" build step by step as a fork of rusty-kaspa. Written so that each step is small enough to be executed correctly by a less capable coder in a single coding session.
 
 ## How to use this document
 

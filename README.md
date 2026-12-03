@@ -1,7 +1,7 @@
 <h1>Marigold</h1>
 
 **Marigold (MAGLD)** is a transparent, fixed-denomination bearer-note coin — digital
-cash with a fully auditable chain — built as a fork of
+cash for everyday use — built as a fork of
 [rusty-kaspa](https://github.com/kaspanet/rusty-kaspa), the Rust implementation of the
 Kaspa full node.
 
