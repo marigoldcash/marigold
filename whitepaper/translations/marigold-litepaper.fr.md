@@ -65,7 +65,7 @@ Dans l'autre sens, dix billets de 10 MAGLD peuvent être **fusionnés** en un se
 
 ### Ce que le système enregistre
 
-Toute opération — créer un billet, changer une serrure, diviser, fusionner, encaisser — est publique et visible de tous. Ce que personne ne peut voir, c'est **qui** l'a faite, parce que le système n'a aucune notion de « qui ». Pas de champ expéditeur. Pas de champ destinataire. Pas de carnet d'adresses. Pas de compte.
+Toute opération — créer un billet, changer une serrure, diviser, fusionner, reconvertir un billet en pièces ordinaires — est publique et visible de tous. Ce que personne ne peut voir, c'est **qui** l'a faite, parce que le système n'a aucune notion de « qui ». Pas de champ expéditeur. Pas de champ destinataire. Pas de carnet d'adresses. Pas de compte.
 
 Le système enregistre qu'un billet a changé de mains. Il n'enregistre pas de quelles mains. Un billet sous échéance montre aussi ses conditions — l'échéance, et la clé vers laquelle il revient — tant que l'échéance court.
 
@@ -137,11 +137,11 @@ Marigold n'est pas une cryptomonnaie anonyme, et ce document ne prétendra pas l
 
 **Il peut voir :** l'enchaînement des opérations — quel billet a donné quel nouveau billet, à quel moment les divisions et les fusions ont eu lieu, les rythmes dans le temps. Un analyste déterminé qui étudie les registres publics peut repérer des habitudes : des paiements rapprochés, des séquences « je divise puis je dépense », ou le rythme quotidien d'un commerçant qui reçoit des billets et les fusionne.
 
-**Il peut voir :** qui a créé et qui a encaissé des billets, s'il parvient à relier une adresse blockchain ordinaire à une identité réelle. Les points où Marigold rejoint le monde blockchain traditionnel sont entièrement visibles.
+**Il peut voir :** qui a créé des billets et qui les a reconvertis en pièces ordinaires, s'il parvient à relier une adresse blockchain ordinaire à une identité réelle. Les points où Marigold rejoint le monde blockchain traditionnel sont entièrement visibles.
 
 **Il ne peut pas voir :** la moindre identité attachée à un paiement à l'intérieur du système. Il n'y a rien à voir, parce que la donnée n'a jamais été enregistrée.
 
-Un billet se fond dans la masse de tous les billets de même valeur — un billet de 100 MAGLD ressemble à tous les autres billets de 100 MAGLD, et rien de plus. Les logiciels de portefeuille peuvent brouiller ces habitudes (varier légèrement le moment des opérations, les regrouper, alterner les coupures utilisées pour les frais), mais ce sont de bonnes pratiques, pas de la magie. Marigold ne promet rien de plus.
+Un billet se fond dans la masse de tous les billets de même valeur — un billet de 100 MAGLD ressemble à tous les autres billets de 100 MAGLD, mais pas au-delà de ce groupe. Les logiciels de portefeuille peuvent brouiller ces habitudes (varier légèrement le moment des opérations, les regrouper, alterner les coupures utilisées pour les frais), mais ce sont de bonnes pratiques, pas de la magie. Marigold ne promet rien de plus.
 
 ---
 
@@ -174,7 +174,7 @@ Marigold tourne sur une blockchain à preuve de travail qui produit environ 10 b
 - **Émission :** douce et progressive — la récompense de minage est divisée par deux tous les trois ans, sans chute brutale. Environ 21 % est miné la première année, ~90 % au bout de dix ans.
 - **Unité de base :** 1 MAGLD = 100 000 000 pétales.
 - **Plus petit billet :** 0,01 MAGLD, et les frais sont un billet de cette taille. Si 1 MAGLD venait à valoir plus d'un dollar environ, une mise à niveau du réseau ajoute un billet de 0,001 (ou plus petit) et les frais deviennent ce nouveau plus petit billet ; tous les billets existants restent tels quels.
-- **Coût d'un paiement :** 0,01 MAGLD — un centième de pièce — pour tout paiement courant, quel que soit le montant envoyé. Les frais sont un unique petit billet remis avec le paiement : déplacer un café ou une voiture coûte donc la même chose. Seules les opérations inhabituellement lourdes, qui regroupent des dizaines de billets d'un coup, montent à deux ou trois centièmes.
+- **Coût d'un paiement :** 0,01 MAGLD — un centième de pièce — pour tout paiement courant, quel que soit le montant envoyé. Les frais sont un unique petit billet remis avec le paiement : payer un café ou payer une voiture coûte donc les mêmes frais. Seules les opérations inhabituellement lourdes, qui regroupent des dizaines de billets d'un coup, montent à deux ou trois centièmes.
 - **Frais :** tous les frais vont aux mineurs. Rien n'est brûlé, rien n'est détourné. Une économie d'argent liquide — où chaque paiement est une transaction sur la chaîne — produit un revenu de frais régulier que les chaînes de réserve de valeur ne peuvent pas égaler.
 
 ---
@@ -185,7 +185,7 @@ Une nouvelle chaîne à preuve de travail dispose de peu de puissance de minage,
 
 Les garants ne peuvent pas censurer de transactions, créer des pièces, déplacer les fonds de qui que ce soit, ni produire des blocs. Leur seul pouvoir est d'empêcher qu'une transaction déjà faite soit défaite. S'ils se taisent, la chaîne continue comme un réseau à preuve de travail ordinaire — un peu moins protégée, mais pleinement en marche.
 
-Les versions précédentes de ce document appelaient les ancres des petites roues, à retirer une fois le réseau solide. Elles restent, et la raison est votre portefeuille. La plupart des portefeuilles n'ont pas de nœud à eux : votre portefeuille demande à un ordinateur public la dernière ancre, vérifie les signatures des garants, vérifie les billets qu'on lui remet contre ce bloc ancré, y retrouve les vôtres sans dire à personne lesquels, et suit la chaîne à partir de là. L'ancre est la seule chose à laquelle votre portefeuille peut tenir un ordinateur public. Sans elle, un portefeuille sans nœud devrait croire cet ordinateur sur parole pour tout.
+Les versions précédentes de ce document présentaient les ancres comme les petites roues d'un vélo d'enfant, à retirer une fois le réseau solide. Elles restent, et la raison est votre portefeuille. La plupart des portefeuilles n'ont pas de nœud à eux : votre portefeuille demande à un ordinateur public la dernière ancre, vérifie les signatures des garants, compare à ce bloc ancré les billets qu'on lui remet, y retrouve les vôtres sans dire à personne lesquels, et suit la chaîne à partir de là. L'ancre est la seule chose qui permette à votre portefeuille de contrôler ce que lui dit un ordinateur public. Sans elle, un portefeuille sans nœud devrait croire cet ordinateur sur parole pour tout.
 
 L'énoncé honnête est donc celui-ci : on fait confiance aux cinq garants pour ne pas signer de fausse ancre, aussi longtemps que Marigold existe. Trois d'entre eux ensemble le pourraient ; avec un ordinateur public complice, ils pourraient tromper un portefeuille sans nœud. Qui ne veut aucun garant dans la boucle peut faire tourner son propre nœud, qui vérifie lui-même chaque bloc. Les fondateurs choisissent les cinq premiers garants, pas les derniers : leur remplacement doit revenir à ceux qui détiennent des billets, et la façon dont un garant passe la main à un successeur se conçoit en ce moment.
 

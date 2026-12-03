@@ -1,0 +1,408 @@
+<!doctype html>
+<!--
+  GENERATED TEXT — do not edit the words in this file, in either repository.
+
+  This is the English litepaper. Each other language is its own file beside
+  it, litepaper-web.<lang>.html, at its own address on the site
+  (marigold.cash/es/litepaper/ and so on), stamped out of this one.
+
+  English prose comes from whitepaper/marigold-litepaper.md; every other
+  language from whitepaper/translations/marigold-litepaper.<lang>.md; the
+  headline, kickers, edition line, footer and page title from
+  whitepaper/translations/chrome.json. Edit them there, run
+  whitepaper/sync-litepaper.py, rebuild the PDF, and copy the eight files to
+  the site (README-litepaper.md says where).
+
+  The design — classes, plates, chips, kickers — IS this file's own and is
+  never touched by the sync; only prose is, and every language inherits the
+  design from here. The note header, top bar and footer between the chrome:
+  markers belong to the site and are restamped there by tools/chrome.py.
+-->
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marigold 简明白皮书 — 日常可用的数字现金</title>
+<meta name="description" content="Marigold 是数字现金：你持有、交出、也看得懂的不记名纸币。这份简明白皮书在任何设备上都能读，共有八种语言。">
+<meta property="og:title" content="Marigold 简明白皮书">
+<meta property="og:description" content="不讲术语，说清 Marigold 怎样运作。共八种语言。">
+<meta property="og:url" content="https://marigold.cash/zh/litepaper/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://marigold.cash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Marigold specimen note: digital cash in fixed notes of 1, 10, 100 and 1,000">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@marigoldcash">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/chrome.css?v=746dca38">
+<style>
+  /* Day. The complete palette lives here; night below redefines only the
+     tokens, so nothing is ever left holding one theme's colour on the
+     other theme's ground. */
+  :root{
+    --gold:#e4a33d; --amber:#c9761f; --petal:#f3cf82;
+    --page-bg:#efe7d3; --page-fg:#141f19;
+    --band-bg:#18291f; --band-fg:#efe7d3; --band-dim:#9aa894;
+    --plate-bg:#18291f; --plate-fg:#efe7d3;
+    --kicker:#c9761f; --edge:#0f1813;
+    --hair:rgba(20,31,25,.14);
+    --code-bg:rgba(228,163,61,.16);
+    --micro:rgba(201,118,31,.55);
+  }
+  /* Night, for a reader who has not chosen: the deep green the rest of
+     marigold.cash is printed on. An explicit day choice still wins. */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page-bg:#0f1813; --page-fg:#e7dfcb;
+      --band-bg:#141f19; --band-fg:#efe7d3; --band-dim:#9aa894;
+      --plate-bg:#1d3226; --plate-fg:#efe7d3;
+      --kicker:#e4a33d;
+      --hair:rgba(239,231,211,.16);
+      --code-bg:rgba(228,163,61,.2);
+      --micro:rgba(228,163,61,.4);
+    }
+  }
+  /* Night, chosen. Same tokens, so the toggle wins in both directions. */
+  :root[data-theme="dark"]{
+    --page-bg:#0f1813; --page-fg:#e7dfcb;
+    --band-bg:#141f19; --band-fg:#efe7d3; --band-dim:#9aa894;
+    --plate-bg:#1d3226; --plate-fg:#efe7d3;
+    --kicker:#e4a33d;
+    --hair:rgba(239,231,211,.16);
+    --code-bg:rgba(228,163,61,.2);
+    --micro:rgba(228,163,61,.4);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--page-bg);color:var(--page-fg);font-family:"Fraunces",Georgia,serif;font-weight:300;
+       font-size:1.0625rem;line-height:1.75;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.32em;text-transform:uppercase}
+
+  /* Chinese and Russian fall through Fraunces (Latin only) to a system face;
+     naming one keeps the fall predictable instead of whatever is installed. */
+  [lang="zh-Hans"]{font-family:"Fraunces","Noto Serif CJK SC","Source Han Serif SC","Songti SC","Microsoft YaHei",serif;line-height:1.9}
+  [lang="ru"]{font-family:"Fraunces",Georgia,"Times New Roman",serif}
+
+  /* The top row: day/night on one side, language on the other. It stays put
+     while you read, and stays thumb-sized on a phone. */
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  .actions{margin-top:1.5rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.12em;
+       text-transform:uppercase;text-decoration:none;padding:.7rem 1.25rem;border-radius:6px}
+  .btn.gold{background:var(--gold);color:var(--edge);border:1px solid var(--amber)}
+  .btn.line{color:var(--petal);border:1px solid rgba(228,163,61,.5)}
+  .btn:hover{filter:brightness(1.06)}
+
+  main{max-width:62rem;margin:0 auto;padding:2.5rem 1.2rem 4rem}
+  h2{font-weight:500;font-size:clamp(1.35rem,4.5vw,1.7rem);line-height:1.25;margin:2.8rem 0 .4rem;text-wrap:balance}
+  h2 .kicker{display:block;color:var(--kicker);margin-bottom:.55rem}
+  h3{font-weight:500;font-size:1.12rem;margin:1.9rem 0 .35rem;text-wrap:balance}
+  p{margin:.85rem 0}
+  strong{font-weight:600}
+  em{font-style:italic}
+  ol,ul{margin:.85rem 0 .85rem 1.35rem}
+  li{margin:.45rem 0}
+  hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:2.6rem auto;width:70%}
+  .rule{background:var(--plate-bg);color:var(--plate-fg);border-radius:10px;border:1px solid var(--edge);
+        padding:1.1rem 1.2rem;margin:1.4rem 0;text-align:center}
+  .rule .kicker{color:var(--gold);margin-bottom:.5rem}
+  .rule p{margin:0;font-size:1.05rem}
+  code{font-family:"IBM Plex Mono",monospace;font-size:.85em;background:var(--code-bg);
+       border-radius:4px;padding:.08em .35em}
+  .facts{list-style:none;margin:1.2rem 0;padding:0}
+  .facts li{border-top:1px solid var(--hair);padding:.7rem 0;margin:0}
+  .facts li:last-child{border-bottom:1px solid var(--hair)}
+  .facts b{font-weight:600}
+  .cansee{border-left:3px solid var(--gold);padding:.15rem 0 .15rem 1rem;margin:1rem 0}
+  .cannotsee{border-left:3px solid var(--kicker);padding:.15rem 0 .15rem 1rem;margin:1rem 0}
+  footer{background:var(--band-bg);color:var(--band-dim);text-align:center;font-size:.9rem;
+         padding:2.2rem 1.25rem;line-height:1.9}
+  footer a{color:var(--petal);text-decoration:none}
+  .micro{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;
+         color:var(--micro);white-space:nowrap;overflow:hidden;text-align:center;padding:.5rem 0}
+</style>
+</head>
+<body>
+
+<!-- chrome:header -->
+<nav class="topbar">
+  <button class="tgl" id="themeBtn" type="button" aria-pressed="false">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/></svg>
+    <span class="sr" id="themeLabel">Switch between day and night</span>
+  </button>
+  <div class="grow"></div>
+  <label class="langpick">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+    <span class="sr" id="langLabel">Language</span>
+    <select id="langSel" aria-labelledby="langLabel">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="it">Italiano</option>
+      <option value="pt">Português</option>
+      <option value="ru">Русский</option>
+      <option value="zh">中文</option>
+    </select>
+  </label>
+</nav>
+<div class="sky">
+  <header class="note compact" aria-label="Marigold specimen note">
+    <div class="micro top" aria-hidden="true">marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · </div>
+
+    <span class="corner tl" aria-hidden="true">1</span>
+    <span class="corner tr" aria-hidden="true">10</span>
+    <span class="corner bl" aria-hidden="true">100</span>
+    <span class="corner br" aria-hidden="true">1000</span>
+
+    <div class="face">
+      <img class="rosette" src="/rosette.svg" width="118" height="118" alt="Marigold flower">
+
+      <p class="wordmark"><a href="/">Marigold</a></p>
+
+      <div class="head-text" data-lang="zh" lang="zh-Hans">
+    <h1>简明白皮书</h1>
+    <p class="tag">用非技术语言解释它是如何运作的</p>
+    <p class="tag edition">第二版 · 2026 年 10 月</p>
+  </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <p class="status">Litepaper · eight languages</p>
+
+      <nav class="ways" aria-label="Pages">
+        <a href="/">Home</a>
+        <a aria-current="page" href="/litepaper/">Litepaper</a>
+        <a href="/whitepaper/">Whitepaper</a>
+        <a href="/faq/">Questions</a>
+        <a href="/companies/">Companies</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+
+    <div class="serial-row" aria-hidden="true">
+      <span>Nº 000002 — specimen</span>
+      <span>marigold.cash</span>
+    </div>
+
+    <div class="micro bottom" aria-hidden="true">marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · </div>
+  </header>
+</div>
+<!-- /chrome:header -->
+
+<div class="micro" aria-hidden="true">marigold · litepaper · marigold · litepaper · marigold · litepaper · marigold · litepaper · marigold · litepaper</div>
+
+<main>
+
+<article data-lang="zh" lang="zh-Hans">
+
+<h2 id="problem"><span class="kicker">问题</span>数字货币丢掉了现金的长处</h2>
+<p>从皮夹里抽出一张钞票，注意三件事：</p>
+<ol>
+  <li><strong>谁拿着它，它就是谁的</strong>。没有账户，不用登录，没有中间人。持有就是所有权。</li>
+  <li><strong>它没有记忆</strong>。这张钞票不记得上一个花它的人是谁。没有任何记录把你和今早那杯咖啡连在一起。</li>
+  <li><strong>谁都能验它的真假</strong>。对着光照一照，摸一摸纸面。不需要任何专业知识。</li>
+</ol>
+<p>没有一种主流的数字货币能同时做到这三点。</p>
+<p>比特币给了你第一点和第三点：掌握钥匙就等于拥有币，而且任何人都能验证这套系统是否诚实。但它在第二点上输得很惨。每一枚挖出来的比特币都永久、公开地带着自己的全部历史。你付款用过的、收款用过的每一个地址，都被串进一张任何人都能拿去分析的图里。你的币记得你对它做过的一切。还有一个更隐蔽的缺口：比特币可以离线保存为 QR 码，却不能像一张离线的钞票那样用来付款——花掉它就意味着要广播一笔交易。Marigold 正是专门为此而设计：一张纸币可以像现金一样直接交到对方手里。</p>
+<p>Monero、Zcash 这类隐私币想用加密历史的办法解决这个问题。东西确实藏住了——但负责藏东西的那套密码学又带来两个新麻烦。第一，几乎没有人能亲自验证这套系统是诚实的。你只能相信素未谋面的专家，相信那些数学里没有漏洞、没有后门。第二，监管者看一眼这些复杂的密码学，就照此给这种币定性——下架、限制、被当成对手对待，起因不是这种币做了什么，而是它用什么方式去做。</p>
+<p>于是局面变成二选一：要么透明但没有隐私，要么有隐私但无从信任。现金本来毫不费力地两样都有。数字货币不知怎么就把这件事忘了。</p>
+
+<hr>
+
+<h2 id="insight"><span class="kicker">关键想法</span>不去藏痕迹——干脆不留痕迹</h2>
+<p>设想你站在一个菜市场摊位前。你递给摊主一张五块钱的钞票。摊主把它放进钱箱。当天晚些时候，摊主拿这张钞票在面包店花掉了。面包店又把它找给了下一位顾客。</p>
+<p>现在想一想：谁能顺着这张钞票查到你？没有人。不是因为它的旅程被加密或被藏了起来——它每一步都明明白白摆在眼前——而是因为钞票本身从不记录谁把它交给了谁。你和摊主之间的那层关系，从来没被写下来过。它只存在于交接的那一瞬间，然后就没了。</p>
+<p>这就是「把信息藏起来」和「压根不收集信息」的区别。隐私币选择藏。Marigold 选择不收集。</p>
+
+<hr>
+
+<h2 id="how"><span class="kicker">工作原理</span>用纸币，不用账户</h2>
+<p>大多数加密货币的运作方式像银行账户。你有一个地址（相当于账号），交易在地址之间搬运价值。地址是公开的，地址之间的每一次流动都被永久记录。这是会计的梦想，隐私的噩梦。</p>
+<p>Marigold 的运作方式像现金。这里没有账户，系统维护的是一池<strong>纸币</strong>——把它们想成数字版的钞票。</p>
+<p>每一张纸币都是一条简单的公开记录：</p>
+<ul>
+  <li>一个<strong>编号</strong>（就像钞票上的冠字号）</li>
+  <li>一个<strong>面额</strong>（0.01、0.1、1、10、100、1,000、10,000 或 100,000 MAGLD）</li>
+  <li>一把<strong>锁</strong>（一个公钥——谁持有配对的钥匙，谁就能花掉它）</li>
+</ul>
+<p>就这些。没有持有人姓名，没有地址，没有身份。纸币并不知道它在谁手上。它只知道有一把钥匙存在，谁能开锁，谁就能花掉它。</p>
+
+<h3>付款</h3>
+<p>给别人付钱就像递出一张钞票，只多一个步骤：</p>
+<ol>
+  <li><strong>你把这张纸币的钥匙交给对方</strong>（用 QR 码、短信，甚至口头念出来——就像分享一张照片那样）。</li>
+  <li><strong>对方立刻换锁</strong>——他们记一笔交易，把你的钥匙换成一把只有他们知道的全新钥匙。这在一秒之内就会确认。</li>
+</ol>
+<p>换锁一经确认，这张纸币就不可撤销地属于他们了。你手上那把钥匙不再管用。结算完成。</p>
+<p>另一种做法是：如果对方能提前把新钥匙给你（比如通过一张收款请求），你可以直接把锁换成他们的钥匙。你的钥匙哪儿也不用去。</p>
+<p>第三种做法用于付钱给不在场的人。你把锁换成只有对方持有的钥匙，并设一个期限。期限之前，只有对方能取走这张纸币；期限一到，只有你能把它收回。对方想什么时候收就什么时候收；若一直不收，这笔钱会自动重新归你。期限由网络执行，而不是由任何人的钱包执行。</p>
+<p>三种做法的结局相同：纸币落在一把只有收款人知道的钥匙之下。</p>
+
+<h3>拆分与合并</h3>
+<p>纸币只有固定的几种面额，和现钞一样。如果你要付 30 MAGLD，手上却是一张 100 MAGLD 的纸币，你就把它<strong>拆分</strong>成十张 10 MAGLD 的纸币，递出去三张，留下七张。找零——和现金一模一样。</p>
+<p>反过来，十张 10 MAGLD 的纸币可以<strong>合并</strong>成一张 100 MAGLD 的。面额按十倍递进，所以任何金额都能用几张纸币付清。</p>
+
+<h3>系统记录了什么</h3>
+<p>每一次操作——创建、换锁、拆分、合并、赎回——都是公开的，明明白白摆在那里。没人能看到的是<strong>谁</strong>做的，因为系统里根本没有「谁」这个概念。没有付款方字段，没有收款方字段，没有通讯录，没有账户。</p>
+<p>系统记下的是一张纸币易了手，而不是易到了谁手上。带期限的纸币还会显示它的条件——期限，以及到期后回到哪把钥匙——直到期限结束。</p>
+
+<hr>
+
+<h2 id="realworld"><span class="kicker">实际使用</span>在现实生活中使用 Marigold</h2>
+<p>一张 Marigold 纸币无非就是一把钥匙，所以在现实生活里用它，和用现金一样简单。具体是这样：</p>
+
+<h3>打印出来，直接花</h3>
+<p>钱包应用里的每一张纸币，都可以显示成一个 <strong>QR 码</strong>。你可以把这个 QR 码打印在纸上，折好，塞进皮夹——就夹在信用卡和驾照旁边。那张纸<em>就是</em>钱。把它亮给别人看，对方一扫、一换锁，纸币就归他们了。你手上的钥匙不再管用。你口袋里的那张纸这时已经一文不值——价值已经转到了他们那边。</p>
+<p>这不是打比方。打印出来的 QR 码里装的就是真正的钥匙。弄丢了，等于弄丢一张百元大钞：谁捡到谁就能花。保管它的责任，和保管现金完全一样。没有挂失热线，没有「举报被盗」的按钮，没有哪家银行能把交易撤回来。这就是不记名的含义，也正是全部要点所在。</p>
+
+<h3>当礼物送</h3>
+<p>一张里面夹着打印 QR 码的生日贺卡，和一张里面夹着五十元钞票的生日贺卡，没有区别。收到的人扫一下，立刻换锁，这张纸币就不可撤销地属于他了。不用开户，不用等待。信封一拆，钱就在手上。</p>
+
+<h3>留作遗产</h3>
+<p>保险箱里一只封好的信封，装着几张纸币的打印 QR 码，作用和一信封现金完全一样。谁拆开它，谁就拿到钥匙；谁拿着钥匙，谁就拿着纸币。价值的转移不需要遗嘱执行人，不需要遗产法庭，不需要任何第三方点头——不过，和现金一样，继承在<em>法律</em>上的安排是另一回事，系统不处理，也没法处理。系统只保证一件事：持有钥匙，就是持有纸币。</p>
+
+<h3>在菜市场摊位付款</h3>
+<p>你在买西红柿。摊主亮出一个 QR 码——那是他的收款请求。你用钱包应用扫一下，挑一张要付的纸币，手机就直接把锁换成摊主的钥匙。不到一秒，纸币归他了。你拎起西红柿走人。摊主从头到尾没看见你的名字、住址或账户，你也没看见他的。这笔交易结清了，是终局，转头就能忘掉——和现金一样。</p>
+
+<h3>人不在也能收款</h3>
+<p>公开一把钥匙——印在名片上、贴在橱窗里、放在个人资料中——任何人都可以在任何时候付钱给你。每一笔付款都落在一把新钥匙之下，这把钥匙只有你的钱包能从你公开的那把推算出来，所以链上永远不会显示有两笔付款到达同一个地方。付到这把钥匙的款项可以带期限，付款人因此知道：如果你一直不收，钱会回到他那里。你的钱包下次运行时，会把等着的款项一并收下。</p>
+<h3>离线冷存</h3>
+<p>担心黑客？把纸币打印成 QR 码，放进防火盒，然后把应用删掉。纸币存在于区块链上，钥匙存在于纸上，没有任何联网设备碰得到它们。想花的时候，把 QR 码扫回钱包应用，立刻换一次锁（万一存放期间有人复印过那张纸），然后照常交易。</p>
+
+<h3>在钱包之间搬家</h3>
+<p>纸币就是一把把独立的钥匙，不绑定任何助记词或账户，所以你随时可以把一张纸币从一个钱包应用搬到另一个。从这个应用导出钥匙，导入那个应用。不需要链上交易，不用付手续费，完全不必和网络打交道。在每一个支持 Marigold 的钱包里，你的纸币用起来都一样——喜欢哪个应用就用哪个，想换随时换，钱跟着你走。</p>
+<p>贯穿这些场景的是同一件事：一张 Marigold 纸币就是一把钥匙，而钥匙可以打印、可以发短信、可以折进信封、可以贴在冰箱上，也可以背下来记在脑子里。钥匙怎么在人与人之间流转，系统并不关心，因为系统根本不知道有「人」这回事。它只认识钥匙和纸币——正因如此，现钞能被传递的每一种方式，在这里都有一个直接对应的数字版本。</p>
+<p>而这一切都不需要联网。比特币可以离线保存为一个 QR 码，却没法离线花掉：用它付款就是要广播一笔交易，所以总得有人在线，一个从不上线的钱包是付不了款的。Marigold 纸币本身就是钥匙，所以它可以离线地在人与人之间传递，和一张钞票一模一样；只有当新的持有人决定换锁时，才会碰到网络。付款不需要联网，也不需要一个永远在线的钱包。</p>
+
+<hr>
+
+<h2 id="phone"><span class="kicker">在你的手机上</span>手机是遥控器，不是钱包</h2>
+<p>在自己键盘前能做的每一件事，你都能在手机上、在一个 Telegram 对话里做完：查余额、给人付钱、收下一张纸币、发起收款请求、翻看历史记录、看看挖矿还在不在运行。变的不是你能做什么，而是钱放在哪里——钱不在手机上。</p>
+<p>你的钱包跑在家里，随便哪台一直开着的机器都行：抽屉里的一台旧笔记本，路由器旁边的一台小主机。它自己跟上链的进度，保管你的纸币，回复你的消息。你口袋里的手机不存钥匙，也不存纸币，除了 Telegram 什么都不连。丢了，你丢的只是一个遥控器。</p>
+<p>机器人是你的，不是我们的。你在 Telegram 里花两分钟做一个，把令牌交给钱包，再用一个配对码把两边连上。从此你的钱包只理会那一个 Telegram 账号，其余一概不理。中间没有 Marigold 的服务器，你不用在我们这儿开户，也没有一批由我们运营、供你手机依赖的机器。是你的钱包主动去找 Telegram；没有任何东西反过来找它，路由器上也不需要开任何端口。</p>
+<p>花钱这件事的防护和银行卡一样：任何动钱的操作之前都要输 PIN 码；连错三次就锁死，只有家里那台机器能解开；还有一个由你自己定的每日限额。那个 Telegram 账号现在能动钱了，所以它需要开两步验证——你第一次跟机器人说话时，它就会提醒你。</p>
+<p>同一个聊天窗口还替你保管备份。只要你开口一次，钱包就会把你电脑上每一个钱包——常用的那个，还有搁在一边的那个——的加密副本发到那里，并且自动保持最新：每天一份完整副本，每次付款后几分钟内补上变动，聊天里只保留最近两份——静悄悄地，不发任何通知。家里那台机器要是坏了，把这些消息转发给一个全新的钱包，一切都还在。每个钱包的副本只用那个钱包的 24 个单词上锁，别无其他：不用钱包密码——那是你每天都在敲、特意选得好记的东西，而任何拿到文件副本的人都可以慢慢去试。24 个单词是猜不出来的。钱包把它们显示出来的时候就抄下来——随后它会抽问其中两个，确认你抄对了——这样，放在别人服务器上的备份，对除你以外的所有人来说都只是一堆噪音。</p>
+<p>把局限说清楚。家里那台机器关着的时候，手机什么也做不了：查不了余额，付不了钱，也收不了钱。通过聊天发出去的付款码，在路上的那段时间就是不记名的价值，和前面说的打印 QR 码完全一样——谁先读到，谁就能拿走。至于真正的手机应用，也就是自己保管钥匙的那一种，是以后的事，多半也该由别人来做。眼下这一版的好处是：它不要求你信任任何人。</p>
+<p>手机还有第二种用法，完全不需要机器人，而且完全离线：把纸币当作图片存起来。一张纸币就是一把钥匙，这把钥匙的 QR 码就是钱本身，所以一部存着几张这种图片的手机，就是一个装着几张钞票的钱包——把其中一张交给别人，不需要信号、不需要账户、不需要应用，只需要一块对方能扫的屏幕。请把它们完全当作现金对待：任何人只要看到、复制或扫描其中一张，就能给它换上自己的锁，把这张纸币据为己有——放在共享相册里的一张截图，就是一张忘在桌上的钞票。Marigold 有意不做独立的手机应用。完整的钱包运行在你自己掌控的电脑上，手机要么是它的遥控器，要么是装纸币的口袋。</p>
+
+<hr>
+
+<h2 id="observer"><span class="kicker">诚实的边界</span>旁观者能看到什么，不能看到什么</h2>
+<p>Marigold 不是隐私币，这份简明白皮书也不会假装它是。一个盯着这套系统看的人究竟能推断出什么，下面说清楚：</p>
+<div class="cansee"><p><strong>他们能看到</strong>：每一张纸币、每一个面额、每一次操作、总供应量，以及系统当前的完整状态。全都摆在明面上。任何东西都不加密，从来不。</p></div>
+<div class="cansee"><p><strong>他们能看到</strong>：操作的链条——哪张纸币换成了哪张新纸币，拆分和合并发生在什么时候，时间上的规律。一个下功夫研究公开记录的分析者，能识别出行为模式：连续的快速付款、先拆分再花掉的序列，或者一个商家每天收款并合并的节奏。</p></div>
+<div class="cansee"><p><strong>他们能看到</strong>：谁创建了纸币、谁赎回了纸币——前提是他们能把一个普通的区块链地址对上现实世界里的某个身份。Marigold 与传统区块链世界相接的那几个点，是完全可见的。</p></div>
+<div class="cannotsee"><p><strong>他们看不到</strong>：系统内部任何一笔付款背后的身份。没什么可看的，因为这些数据从来没被记录过。</p></div>
+<p>一张纸币只混在同面额的纸币里——一张 100 MAGLD 的纸币，看上去和其他每一张 100 MAGLD 的纸币都一样，但也仅限于这一组。钱包软件可以把行为模式弄模糊（让时间稍微随机、把操作打包在一起、变换手续费用哪种面额的纸币），但这是好习惯，不是魔法。Marigold 不作更大的承诺。</p>
+
+<hr>
+
+<h2 id="honest"><span class="kicker">算术</span>它为什么是诚实的钱</h2>
+<p>每隔几秒，每一个参与者都会验证同一条规则：</p>
+<div class="rule">
+  <div class="kicker">守恒规则</div>
+  <p><strong>现存的所有纸币 + 传统侧的所有币 = 历来挖出的币总量。</strong></p>
+</div>
+<p>只要这条式子不成立，就是出了问题，而且网络立刻就能看见。供应量在任何时刻都对得上账——靠的不是信任某个审计机构，也不是信任某套复杂的证明系统，而是人人都会算的加减法。</p>
+<p>系统内部从不凭空产生价值，也从不销毁价值。付手续费会把一张纸币从池子里拿走，但它的价值记到了矿工名下，随时可以重新变成一张新纸币。这条守恒规则是绝对的，没有例外。</p>
+
+<hr>
+
+<h2 id="chain"><span class="kicker">这条链</span>快到像现金一样</h2>
+<p>结算规则很简单：当你的换锁在网络上被确认，这张纸币就是你的了。也就是说，<strong>确认时间就是交接时间</strong>。换成比特币，你得在菜市场摊位前站上十分钟；换成 Ethereum，大约十二秒；在 Marigold 上，不到一秒。</p>
+<p>Marigold 跑在一条工作量证明区块链上，每秒产出约 10 个区块，确认时间因此在一秒以内。底层技术出自 Kaspa 项目——一条快速、可靠、经过充分检验的区块链。Marigold 在这个地基之上加了纸币系统和它的经济规则，底层原样保留，因为它的本职工作做得非常出色。</p>
+<p><strong>关于能耗，补一句</strong>。Marigold 在能耗上的说法不是「用得少」——一条工作量证明链，奖励值多少就会招来多少算力，Marigold 若是成功了也不会例外。它的说法是：这些电力没有一分花在等待上。传统区块链每一轮只能接受一个区块，同时挖出的其他区块统统作废，于是网络只能靠慢来保住安全。Marigold 所在的这条链把每个区块都留下——同一刻产出的区块会一起织进账本，每一个都算数——正因如此，同样的安全预算换来的是每秒十个区块、一秒以内的结算，而不是十分钟的排队。分摊到每一笔付款上，效率差距是巨大的。总的来说，这和这份文档里的其他部分是同一套诚实的算术：花掉的能量，与它所保护的价值成比例。</p>
+
+<hr>
+
+<h2 id="economics"><span class="kicker">经济模型</span>经济模型一览</h2>
+<ul class="facts">
+  <li><b>供应量</b>：210,000,000 MAGLD，硬顶。没有预挖，没有开发者基金，没有任何形式的份额分配。</li>
+  <li><b>启动方式</b>：从第一天起就是公平启动。软件提前向所有人开放。每个人站在同一条起跑线上。</li>
+  <li><b>发行曲线</b>：平滑渐进——挖矿奖励每三年减半，不会突然掉一截。第一年挖出约 21%，到第十年约 90%。</li>
+  <li><b>基本单位</b>：1 MAGLD = 100,000,000 花瓣。</li>
+  <li><strong>最小面额：</strong> 0.01 MAGLD，手续费就是这样一张纸币。倘若 1 MAGLD 的价值超过大约一美元，网络升级会加入 0.001（或更小）的纸币，手续费改为这张新的最小纸币；所有现有纸币保持原样。</li>
+  <li><b>付款成本</b>：0.01 MAGLD——一枚币的百分之一——适用于任何日常付款，不管你转的是多少。手续费就是随付款一起递出去的一张小面额纸币，所以买一杯咖啡和买一辆车，搬动的代价一样。只有特别大的操作，一次打包几十张纸币，才会涨到百分之二或百分之三。</li>
+  <li><b>手续费去向</b>：全部归矿工。不销毁，不挪作他用。在一个现金型经济里，每一笔付款都是一笔链上交易，由此产生的稳定手续费收入，是价值储存型的链比不了的。</li>
+</ul>
+
+<hr>
+
+<h2 id="security"><span class="kicker">锚点</span>一项留下来的小小保护</h2>
+<p>一条新的工作量证明链算力低，而算力低会招来攻击。Marigold 有一项完全公开的保护措施，叫做<strong>终局锚点</strong>：五位公开身份的受托人定期共同签名（至少要五分之三），把某个近期区块钉死，使它永久不变。被锚定的区块，无论带来多少算力，谁也推翻不了。</p>
+<p>受托人不能审查交易，不能凭空造币，不能动任何人的资金，也不能生产区块。他们唯一的权力，是阻止已完成的交易被推翻。如果他们集体沉默，这条链就作为一条普通的工作量证明网络继续运行——保护少了一些，但完全可用。</p>
+<p>本文早先的版本把锚点叫作辅助轮，等网络强壮了就拆掉。它们留下来了，原因是你的钱包。大多数钱包并不自己运行节点：你的钱包向一台公共计算机索取最新的锚点，核对上面受托人的签名，把收到的纸币对照那个被锚定的区块核验，在其中找出你自己的纸币而不告诉任何人是哪些，然后从那里开始跟随这条链。锚点是你的钱包唯一能用来约束公共计算机的东西。没有它，一个没有节点的钱包就只能事事听信那台计算机的一面之词。</p>
+<p>所以诚实的说法是：只要 Marigold 还在运行，你就得信任这五位受托人不会签署假的锚点。他们中的三人联手是能做到的；再加上一台配合的公共计算机，就能误导一个没有节点的钱包。不想让任何受托人插在中间的人，可以自己运行一个节点，由它亲自核验每一个区块。创始人选出的是最初的五位受托人，而不是最后的五位：更换受托人的权力应当交给持有纸币的人，而受托人如何把位置交给继任者，正在设计之中。</p>
+<p>在公共测试网上，这项保护正在运行：五把受托人密钥，大约每三十秒一个锚点，每个节点都在执行，每个钱包都从最新的锚点启动。测试网的受托人是为演练而造的一次性密钥；正式的一组在上线时选定。</p>
+
+<hr>
+
+<h2 id="isandisnot"><span class="kicker">一句话</span>Marigold 是什么——不是什么</h2>
+<p><strong>Marigold 是</strong>数字现金。纸币是不记名票据。持有钥匙就是拥有，交出钥匙就是结算。这条链把价值记得一清二楚，对人只字不提——和一张钞票一模一样。</p>
+<p><strong>Marigold 不是</strong>隐私币。没有任何东西被加密，没有任何东西被隐藏。这个区分不是修辞上的遮掩：隐私币用密码学把记录下来的数据藏起来，而 Marigold 压根不记录可藏的数据。它与现金相似的地方是具体的，界限也老实——这套系统在设计上对<em>价值</em>一清二楚，对<em>人</em>只字不提。</p>
+<p><strong>Marigold 就是</strong>五种操作、一条守恒规则、摊在明面上的状态、普通的数字签名、一个由所有人时刻核对的固定供应量，跑在一个足够快的网络上——快到递出一张纸币，就像递出一张钞票。</p>
+<p>它做的每一件事，它服务的每一个人都能亲自核验。</p>
+
+<div class="actions" style="margin-top:2.5rem">
+  <a class="btn gold" href="/litepaper/marigold-litepaper.pdf" download>下载 PDF（英文）</a>
+</div>
+
+</article>
+
+</main>
+
+<footer>
+  <div class="foot-text" data-lang="zh" lang="zh-Hans">
+    <a href="https://marigold.cash/">marigold.cash</a> &middot; <a href="https://marigoldcash.t.me">marigoldcash.t.me</a><br>
+    没有代币销售。没有预售。现在没有任何东西可买。<br>
+    等到有真东西了，就会出现在这里。
+  </div>
+
+<!-- chrome:footer -->
+<footer class="site-foot inband">
+  <div class="inner">
+    <ul class="links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/litepaper/">Litepaper</a></li>
+      <li><a href="/whitepaper/">Whitepaper</a></li>
+      <li><a href="/faq/">Questions</a></li>
+      <li><a href="/companies/">Companies</a></li>
+      <li><a href="/about/">About</a></li>
+    </ul>
+    <ul class="links">
+      <li><a href="https://github.com/marigoldcash">GitHub</a></li>
+      <li><a href="https://x.com/marigoldcash">X</a></li>
+      <li><a href="https://www.youtube.com/@marigoldcash">YouTube</a></li>
+      <li><a href="https://marigoldcash.t.me">Telegram</a></li>
+    </ul>
+  </div>
+</footer>
+<a class="to-top" href="#top" id="toTop" aria-label="Back to the top" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</a>
+<script>
+  (function () {
+    var b = document.getElementById("toTop"); if (!b) return;
+    var show = function () { b.hidden = (window.scrollY || document.documentElement.scrollTop) < 600; };
+    window.addEventListener("scroll", show, { passive: true }); show();
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
+      var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+    });
+  })();
+</script>
+<!-- /chrome:footer -->
+</footer>
+
+
+</body>
+</html>

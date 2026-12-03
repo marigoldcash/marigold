@@ -41,12 +41,15 @@
       "The Anchors: A Small Safeguard That Stays": "the anchors",
       "What Marigold Is — and Is Not": "in one breath"
     },
-    "edition": "Second edition · October 2026"
+    "edition": "Second edition · October 2026",
+    "description": "Marigold is digital cash: bearer notes you hold, hand over and understand. The litepaper, readable on any device, in eight languages.",
+    "og_title": "The Marigold Litepaper",
+    "og_description": "The non-technical explanation of how Marigold works, in eight languages."
   },
   "es": {
     "name": "Español",
     "dir": "ltr",
-    "title": "Litepaper de Marigold — dinero digital para el día a día",
+    "title": "Litepaper de Marigold — efectivo digital para el día a día",
     "h1": "El Litepaper",
     "tag": "la explicación no técnica de cómo funciona",
     "pdf": "Descargar PDF (en inglés)",
@@ -67,9 +70,12 @@
       "The Chain: Fast Enough to Feel Like Cash": "la cadena",
       "Economics at a Glance": "economía",
       "What Marigold Is — and Is Not": "en una frase",
-      "The Anchors: A Small Safeguard That Stays": "los anclajes"
+      "The Anchors: A Small Safeguard That Stays": "las anclas"
     },
-    "edition": "Segunda edición · octubre de 2026"
+    "edition": "Segunda edición · octubre de 2026",
+    "description": "Marigold es efectivo digital: billetes al portador que tienes, entregas y entiendes. El litepaper, legible en cualquier dispositivo y en ocho idiomas.",
+    "og_title": "El litepaper de Marigold",
+    "og_description": "Cómo funciona Marigold, explicado sin tecnicismos, en ocho idiomas."
   },
   "de": {
     "name": "Deutsch",
@@ -97,13 +103,16 @@
       "What Marigold Is — and Is Not": "in einem satz",
       "The Anchors: A Small Safeguard That Stays": "die anker"
     },
-    "edition": "Zweite Ausgabe · Oktober 2026"
+    "edition": "Zweite Ausgabe · Oktober 2026",
+    "description": "Marigold ist digitales Bargeld: Scheine, die du hältst, weitergibst und verstehst. Das Litepaper, auf jedem Gerät lesbar, in acht Sprachen.",
+    "og_title": "Das Marigold-Litepaper",
+    "og_description": "Wie Marigold funktioniert, ohne Fachsprache erklärt – in acht Sprachen."
   },
   "fr": {
     "name": "Français",
     "dir": "ltr",
-    "title": "Litepaper Marigold — de l'argent liquide numérique pour tous les jours",
-    "h1": "Le Litepaper",
+    "title": "Livre blanc abrégé Marigold — de l'argent liquide numérique, au quotidien",
+    "h1": "Le livre blanc abrégé",
     "tag": "l'explication non technique de son fonctionnement",
     "pdf": "Télécharger le PDF (en anglais)",
     "pdf_end": "Télécharger le PDF (en anglais)",
@@ -125,7 +134,10 @@
       "What Marigold Is — and Is Not": "en une phrase",
       "The Anchors: A Small Safeguard That Stays": "les ancres"
     },
-    "edition": "Deuxième édition · octobre 2026"
+    "edition": "Deuxième édition · octobre 2026",
+    "description": "Marigold est de l'argent liquide numérique : des billets au porteur que vous détenez, remettez et comprenez. Le livre blanc abrégé, lisible sur tout appareil, en huit langues.",
+    "og_title": "Le livre blanc abrégé de Marigold",
+    "og_description": "Le fonctionnement de Marigold expliqué sans jargon, en huit langues."
   },
   "it": {
     "name": "Italiano",
@@ -137,7 +149,7 @@
     "pdf_end": "Scarica il PDF (in inglese)",
     "footer1": "Nessuna vendita di token. Nessuna prevendita. Non c'è ancora nulla da comprare.",
     "footer2": "Quando ci sarà qualcosa di reale, sarà qui.",
-    "theme_label": "Passa da giorno a notte",
+    "theme_label": "Alterna giorno e notte",
     "lang_label": "Lingua",
     "rule_kicker": "la regola di conservazione",
     "kickers": {
@@ -153,12 +165,15 @@
       "What Marigold Is — and Is Not": "in una frase",
       "The Anchors: A Small Safeguard That Stays": "le ancore"
     },
-    "edition": "Seconda edizione · ottobre 2026"
+    "edition": "Seconda edizione · ottobre 2026",
+    "description": "Marigold è contante digitale: banconote al portatore che tieni, passi di mano e capisci. Il litepaper, leggibile su qualsiasi dispositivo, in otto lingue.",
+    "og_title": "Il litepaper di Marigold",
+    "og_description": "Come funziona Marigold, spiegato senza tecnicismi, in otto lingue."
   },
   "pt": {
     "name": "Português",
     "dir": "ltr",
-    "title": "Litepaper da Marigold — dinheiro digital para o dia a dia",
+    "title": "Litepaper do Marigold — dinheiro vivo digital para o dia a dia",
     "h1": "O Litepaper",
     "tag": "a explicação não técnica de como isto funciona",
     "pdf": "Baixar o PDF (em inglês)",
@@ -181,13 +196,16 @@
       "What Marigold Is — and Is Not": "em uma frase",
       "The Anchors: A Small Safeguard That Stays": "as âncoras"
     },
-    "edition": "Segunda edição · outubro de 2026"
+    "edition": "Segunda edição · outubro de 2026",
+    "description": "Marigold é dinheiro vivo digital: cédulas ao portador que você guarda, entrega e entende. O litepaper, legível em qualquer aparelho, em oito idiomas.",
+    "og_title": "O litepaper do Marigold",
+    "og_description": "Como o Marigold funciona, explicado sem tecniquês, em oito idiomas."
   },
   "ru": {
     "name": "Русский",
     "dir": "ltr",
-    "title": "Лайтпейпер Marigold — цифровые наличные на каждый день",
-    "h1": "Лайтпейпер",
+    "title": "Краткое описание Marigold — цифровые наличные на каждый день",
+    "h1": "Краткое описание",
     "tag": "нетехническое объяснение того, как это работает",
     "pdf": "Скачать PDF (на английском)",
     "pdf_end": "Скачать PDF (на английском)",
@@ -209,13 +227,16 @@
       "What Marigold Is — and Is Not": "коротко",
       "The Anchors: A Small Safeguard That Stays": "якоря"
     },
-    "edition": "Второе издание · октябрь 2026"
+    "edition": "Второе издание · октябрь 2026",
+    "description": "Marigold — это цифровые наличные: купюры на предъявителя, которые вы держите, передаёте и понимаете. Краткое описание можно читать на любом устройстве и на восьми языках.",
+    "og_title": "Краткое описание Marigold",
+    "og_description": "Как устроен Marigold — простыми словами, на восьми языках."
   },
   "zh": {
     "name": "中文",
     "dir": "ltr",
     "title": "Marigold 简明白皮书 — 日常可用的数字现金",
-    "h1": "轻白皮书",
+    "h1": "简明白皮书",
     "tag": "用非技术语言解释它是如何运作的",
     "pdf": "下载 PDF（英文）",
     "pdf_end": "下载 PDF（英文）",
@@ -237,6 +258,9 @@
       "What Marigold Is — and Is Not": "一句话",
       "The Anchors: A Small Safeguard That Stays": "锚点"
     },
-    "edition": "第二版 · 2026 年 10 月"
+    "edition": "第二版 · 2026 年 10 月",
+    "description": "Marigold 是数字现金：你持有、交出、也看得懂的不记名纸币。这份简明白皮书在任何设备上都能读，共有八种语言。",
+    "og_title": "Marigold 简明白皮书",
+    "og_description": "不讲术语，说清 Marigold 怎样运作。共八种语言。"
   }
 }

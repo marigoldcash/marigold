@@ -40,7 +40,7 @@ Ogni banconota è un semplice dato pubblico:
 - Un **valore** (0,01, 0,1, 1, 10, 100, 1.000, 10.000 o 100.000 MAGLD)
 - Una **serratura** (una chiave pubblica — chi ha la chiave corrispondente può spenderla)
 
-Tutto qui. Nessun nome del proprietario, nessun indirizzo, nessuna identità. La banconota non sa chi la tiene. Sa soltanto che esiste una chiave, e che chi riesce ad aprirla può spenderla.
+Tutto qui. Nessun nome del proprietario, nessun indirizzo, nessuna identità. La banconota non sa chi la tiene. Sa soltanto che esiste una chiave, e che chi può aprirne la serratura può spenderla.
 
 ### Fare un pagamento
 
@@ -97,7 +97,7 @@ Stai comprando i pomodori. Il venditore mostra un codice QR: la sua richiesta di
 
 Pubblica una sola chiave — sul biglietto da visita, in vetrina, nel tuo profilo — e chiunque può pagarti a qualsiasi ora. Ogni pagamento arriva sotto una chiave nuova che solo il tuo portafoglio sa ricavare da quella pubblicata, così la catena non mostra mai due pagamenti che arrivano nello stesso posto. Un pagamento a quella chiave può avere una scadenza, così chi manda sa che il denaro gli torna se non incassi mai. Il tuo portafoglio incassa ciò che aspetta la prossima volta che è acceso.
 
-### Mettila in cassaforte
+### Conservala offline
 
 Hai paura degli hacker? Stampa le tue banconote come codici QR, mettile in una cassetta ignifuga e cancella l'app. Le banconote esistono sulla blockchain. Le chiavi esistono sulla carta. Non le tiene nessun dispositivo collegato a internet. Quando vuoi spendere, riporti il codice QR dentro un'app del portafoglio con una scansione, cambi subito la serratura (nel caso qualcuno abbia copiato il foglio mentre era custodito) e paghi normalmente.
 
@@ -135,7 +135,7 @@ Marigold non è una privacy coin, e questo litepaper non farà finta che lo sia.
 
 **Possono vedere:** ogni banconota, ogni valore, ogni operazione, l'offerta totale e lo stato attuale completo del sistema. Tutto è in piena vista. Non c'è mai niente di cifrato.
 
-**Possono vedere:** la catena delle operazioni — quale banconota è diventata quale banconota nuova, quando sono avvenute divisioni e unioni, i ritmi temporali. Un analista ostinato che studia i registri pubblici può individuare schemi di comportamento: pagamenti rapidi uno dietro l'altro, sequenze dividi-e-spendi, o il ritmo quotidiano di un negoziante che incassa e unisce.
+**Possono vedere:** la catena delle operazioni — quale banconota è diventata quale banconota nuova, quando sono avvenute divisioni e unioni, i ritmi temporali. Un analista ostinato che studia i registri pubblici può individuare schemi di comportamento: pagamenti rapidi uno dietro l'altro, sequenze dividi-e-spendi, o il ritmo quotidiano di un negoziante che incassa e poi unisce le banconote.
 
 **Possono vedere:** chi ha creato e chi ha riscattato le banconote, se riescono a collegare un normale indirizzo blockchain a un'identità reale. I punti in cui Marigold si collega al mondo blockchain tradizionale sono del tutto visibili.
 
@@ -147,7 +147,7 @@ Una banconota si confonde con tutte le altre dello stesso valore: una da 100 MAG
 
 ## Perché è denaro onesto
 
-Ogni pochi secondi, ogni partecipante verifica una sola regola:
+A intervalli di pochi secondi, ogni partecipante verifica una sola regola:
 
 **Tutte le banconote esistenti + tutte le monete sul lato tradizionale = tutte le monete mai minate.**
 
@@ -185,9 +185,9 @@ Una catena proof-of-work nuova ha poca potenza di mining, e poca potenza di mini
 
 I garanti non possono censurare transazioni, creare monete, spostare i fondi di qualcuno o produrre blocchi. Il loro unico potere è impedire che si annullino transazioni già concluse. Se tacciono, la catena va avanti come una normale rete proof-of-work: un po' meno protetta, ma pienamente funzionante.
 
-Le versioni precedenti di questo documento chiamavano le ancore rotelle, da togliere una volta che la rete fosse forte. Restano, e il motivo è il tuo portafoglio. La maggior parte dei portafogli non ha un nodo proprio: il tuo portafoglio chiede a un computer pubblico l'ancora più recente, ne controlla le firme dei garanti, controlla le banconote che gli vengono consegnate contro quel blocco ancorato, vi trova le tue senza dire a nessuno quali siano, e segue la catena da lì. L'ancora è l'unica cosa a cui il tuo portafoglio può tenere fede un computer pubblico. Senza, un portafoglio senza nodo dovrebbe credere a quel computer sulla parola per tutto.
+Le versioni precedenti di questo documento chiamavano le ancore le rotelle della bicicletta, da togliere una volta che la rete fosse forte. Restano, e il motivo è il tuo portafoglio. La maggior parte dei portafogli non ha un nodo proprio: il tuo portafoglio chiede a un computer pubblico l'ancora più recente, ne controlla le firme dei garanti, controlla le banconote che gli vengono consegnate contro quel blocco ancorato, vi trova le tue senza dire a nessuno quali siano, e segue la catena da lì. L'ancora è l'unica cosa a cui il tuo portafoglio può inchiodare un computer pubblico. Senza, un portafoglio senza nodo dovrebbe credere a quel computer sulla parola per tutto.
 
-Quindi l'affermazione onesta è questa: ai cinque garanti si affida il non firmare mai un'ancora falsa, finché Marigold esiste. Tre di loro insieme potrebbero farlo; con un computer pubblico complice, potrebbero ingannare un portafoglio senza nodo. Chi non vuole nessun garante di mezzo può far girare un nodo proprio, che controlla ogni blocco da sé. I fondatori scelgono i primi cinque garanti, non gli ultimi: la loro sostituzione deve passare a chi detiene banconote, e come un garante passa il testimone a un successore si sta progettando ora.
+Quindi l'affermazione onesta è questa: ci si fida che i cinque garanti non firmino mai un'ancora falsa, finché Marigold esiste. Tre di loro insieme potrebbero farlo; con un computer pubblico complice, potrebbero ingannare un portafoglio senza nodo. Chi non vuole nessun garante di mezzo può far girare un nodo proprio, che controlla ogni blocco da sé. I fondatori scelgono i primi cinque garanti, non gli ultimi: l'intenzione è che la loro sostituzione passi a chi detiene banconote, e il modo in cui un garante passa il testimone a un successore è in fase di progettazione.
 
 Sulla rete di prova pubblica la protezione è in funzione: cinque chiavi di garanti, un'ancora ogni trenta secondi circa, ogni nodo che la fa rispettare, ogni portafoglio che parte dall'ancora più recente. I garanti della rete di prova sono chiavi usa e getta create per la prova generale; l'insieme vero si sceglie al lancio.
 
@@ -199,6 +199,6 @@ Sulla rete di prova pubblica la protezione è in funzione: cinque chiavi di gara
 
 **Marigold non è** una privacy coin. Niente è cifrato. Niente è nascosto. La distinzione non è un eufemismo: le privacy coin nascondono con la crittografia dati che comunque registrano, e Marigold non registra nessun dato da nascondere. Quello che ha in comune con il contante è preciso e onestamente delimitato — il sistema è completo sul *valore* per scelta, e muto sulle *persone* per scelta.
 
-**Marigold è** cinque operazioni, una regola di conservazione, uno stato in piena vista, normali firme digitali, un'offerta fissa che tutti controllano in ogni momento, su una rete abbastanza veloce che passare una banconota è come passarne una di carta.
+**Marigold è** cinque operazioni, una regola di conservazione, uno stato in piena vista, normali firme digitali, un'offerta fissa che tutti controllano in ogni momento, su una rete così veloce che passare una banconota è come passarne una di carta.
 
 Tutto quello che fa può essere controllato dalle persone per cui è fatto.

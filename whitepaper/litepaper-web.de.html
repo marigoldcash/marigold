@@ -1,0 +1,408 @@
+<!doctype html>
+<!--
+  GENERATED TEXT — do not edit the words in this file, in either repository.
+
+  This is the English litepaper. Each other language is its own file beside
+  it, litepaper-web.<lang>.html, at its own address on the site
+  (marigold.cash/es/litepaper/ and so on), stamped out of this one.
+
+  English prose comes from whitepaper/marigold-litepaper.md; every other
+  language from whitepaper/translations/marigold-litepaper.<lang>.md; the
+  headline, kickers, edition line, footer and page title from
+  whitepaper/translations/chrome.json. Edit them there, run
+  whitepaper/sync-litepaper.py, rebuild the PDF, and copy the eight files to
+  the site (README-litepaper.md says where).
+
+  The design — classes, plates, chips, kickers — IS this file's own and is
+  never touched by the sync; only prose is, and every language inherits the
+  design from here. The note header, top bar and footer between the chrome:
+  markers belong to the site and are restamped there by tools/chrome.py.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marigold Litepaper — digitales Bargeld für den Alltag</title>
+<meta name="description" content="Marigold ist digitales Bargeld: Scheine, die du hältst, weitergibst und verstehst. Das Litepaper, auf jedem Gerät lesbar, in acht Sprachen.">
+<meta property="og:title" content="Das Marigold-Litepaper">
+<meta property="og:description" content="Wie Marigold funktioniert, ohne Fachsprache erklärt – in acht Sprachen.">
+<meta property="og:url" content="https://marigold.cash/de/litepaper/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://marigold.cash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Marigold specimen note: digital cash in fixed notes of 1, 10, 100 and 1,000">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@marigoldcash">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/chrome.css?v=746dca38">
+<style>
+  /* Day. The complete palette lives here; night below redefines only the
+     tokens, so nothing is ever left holding one theme's colour on the
+     other theme's ground. */
+  :root{
+    --gold:#e4a33d; --amber:#c9761f; --petal:#f3cf82;
+    --page-bg:#efe7d3; --page-fg:#141f19;
+    --band-bg:#18291f; --band-fg:#efe7d3; --band-dim:#9aa894;
+    --plate-bg:#18291f; --plate-fg:#efe7d3;
+    --kicker:#c9761f; --edge:#0f1813;
+    --hair:rgba(20,31,25,.14);
+    --code-bg:rgba(228,163,61,.16);
+    --micro:rgba(201,118,31,.55);
+  }
+  /* Night, for a reader who has not chosen: the deep green the rest of
+     marigold.cash is printed on. An explicit day choice still wins. */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page-bg:#0f1813; --page-fg:#e7dfcb;
+      --band-bg:#141f19; --band-fg:#efe7d3; --band-dim:#9aa894;
+      --plate-bg:#1d3226; --plate-fg:#efe7d3;
+      --kicker:#e4a33d;
+      --hair:rgba(239,231,211,.16);
+      --code-bg:rgba(228,163,61,.2);
+      --micro:rgba(228,163,61,.4);
+    }
+  }
+  /* Night, chosen. Same tokens, so the toggle wins in both directions. */
+  :root[data-theme="dark"]{
+    --page-bg:#0f1813; --page-fg:#e7dfcb;
+    --band-bg:#141f19; --band-fg:#efe7d3; --band-dim:#9aa894;
+    --plate-bg:#1d3226; --plate-fg:#efe7d3;
+    --kicker:#e4a33d;
+    --hair:rgba(239,231,211,.16);
+    --code-bg:rgba(228,163,61,.2);
+    --micro:rgba(228,163,61,.4);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--page-bg);color:var(--page-fg);font-family:"Fraunces",Georgia,serif;font-weight:300;
+       font-size:1.0625rem;line-height:1.75;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.32em;text-transform:uppercase}
+
+  /* Chinese and Russian fall through Fraunces (Latin only) to a system face;
+     naming one keeps the fall predictable instead of whatever is installed. */
+  [lang="zh-Hans"]{font-family:"Fraunces","Noto Serif CJK SC","Source Han Serif SC","Songti SC","Microsoft YaHei",serif;line-height:1.9}
+  [lang="ru"]{font-family:"Fraunces",Georgia,"Times New Roman",serif}
+
+  /* The top row: day/night on one side, language on the other. It stays put
+     while you read, and stays thumb-sized on a phone. */
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  .actions{margin-top:1.5rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.12em;
+       text-transform:uppercase;text-decoration:none;padding:.7rem 1.25rem;border-radius:6px}
+  .btn.gold{background:var(--gold);color:var(--edge);border:1px solid var(--amber)}
+  .btn.line{color:var(--petal);border:1px solid rgba(228,163,61,.5)}
+  .btn:hover{filter:brightness(1.06)}
+
+  main{max-width:62rem;margin:0 auto;padding:2.5rem 1.2rem 4rem}
+  h2{font-weight:500;font-size:clamp(1.35rem,4.5vw,1.7rem);line-height:1.25;margin:2.8rem 0 .4rem;text-wrap:balance}
+  h2 .kicker{display:block;color:var(--kicker);margin-bottom:.55rem}
+  h3{font-weight:500;font-size:1.12rem;margin:1.9rem 0 .35rem;text-wrap:balance}
+  p{margin:.85rem 0}
+  strong{font-weight:600}
+  em{font-style:italic}
+  ol,ul{margin:.85rem 0 .85rem 1.35rem}
+  li{margin:.45rem 0}
+  hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:2.6rem auto;width:70%}
+  .rule{background:var(--plate-bg);color:var(--plate-fg);border-radius:10px;border:1px solid var(--edge);
+        padding:1.1rem 1.2rem;margin:1.4rem 0;text-align:center}
+  .rule .kicker{color:var(--gold);margin-bottom:.5rem}
+  .rule p{margin:0;font-size:1.05rem}
+  code{font-family:"IBM Plex Mono",monospace;font-size:.85em;background:var(--code-bg);
+       border-radius:4px;padding:.08em .35em}
+  .facts{list-style:none;margin:1.2rem 0;padding:0}
+  .facts li{border-top:1px solid var(--hair);padding:.7rem 0;margin:0}
+  .facts li:last-child{border-bottom:1px solid var(--hair)}
+  .facts b{font-weight:600}
+  .cansee{border-left:3px solid var(--gold);padding:.15rem 0 .15rem 1rem;margin:1rem 0}
+  .cannotsee{border-left:3px solid var(--kicker);padding:.15rem 0 .15rem 1rem;margin:1rem 0}
+  footer{background:var(--band-bg);color:var(--band-dim);text-align:center;font-size:.9rem;
+         padding:2.2rem 1.25rem;line-height:1.9}
+  footer a{color:var(--petal);text-decoration:none}
+  .micro{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;
+         color:var(--micro);white-space:nowrap;overflow:hidden;text-align:center;padding:.5rem 0}
+</style>
+</head>
+<body>
+
+<!-- chrome:header -->
+<nav class="topbar">
+  <button class="tgl" id="themeBtn" type="button" aria-pressed="false">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/></svg>
+    <span class="sr" id="themeLabel">Switch between day and night</span>
+  </button>
+  <div class="grow"></div>
+  <label class="langpick">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+    <span class="sr" id="langLabel">Language</span>
+    <select id="langSel" aria-labelledby="langLabel">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="it">Italiano</option>
+      <option value="pt">Português</option>
+      <option value="ru">Русский</option>
+      <option value="zh">中文</option>
+    </select>
+  </label>
+</nav>
+<div class="sky">
+  <header class="note compact" aria-label="Marigold specimen note">
+    <div class="micro top" aria-hidden="true">marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · </div>
+
+    <span class="corner tl" aria-hidden="true">1</span>
+    <span class="corner tr" aria-hidden="true">10</span>
+    <span class="corner bl" aria-hidden="true">100</span>
+    <span class="corner br" aria-hidden="true">1000</span>
+
+    <div class="face">
+      <img class="rosette" src="/rosette.svg" width="118" height="118" alt="Marigold flower">
+
+      <p class="wordmark"><a href="/">Marigold</a></p>
+
+      <div class="head-text" data-lang="de" lang="de">
+    <h1>Das Litepaper</h1>
+    <p class="tag">die nicht-technische Erklärung, wie das Ganze funktioniert</p>
+    <p class="tag edition">Zweite Ausgabe · Oktober 2026</p>
+  </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <p class="status">Litepaper · eight languages</p>
+
+      <nav class="ways" aria-label="Pages">
+        <a href="/">Home</a>
+        <a aria-current="page" href="/litepaper/">Litepaper</a>
+        <a href="/whitepaper/">Whitepaper</a>
+        <a href="/faq/">Questions</a>
+        <a href="/companies/">Companies</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+
+    <div class="serial-row" aria-hidden="true">
+      <span>Nº 000002 — specimen</span>
+      <span>marigold.cash</span>
+    </div>
+
+    <div class="micro bottom" aria-hidden="true">marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · </div>
+  </header>
+</div>
+<!-- /chrome:header -->
+
+<div class="micro" aria-hidden="true">marigold · litepaper · marigold · litepaper · marigold · litepaper · marigold · litepaper · marigold · litepaper</div>
+
+<main>
+
+<article data-lang="de" lang="de">
+
+<h2 id="problem"><span class="kicker">das problem</span>Digitales Geld hat vergessen, was Bargeld richtig macht</h2>
+<p>Nimm einen Geldschein aus deiner Brieftasche. Drei Dinge fallen auf:</p>
+<ol>
+  <li><strong>Wer ihn hat, dem gehört er.</strong> Kein Konto, kein Login, kein Vermittler. Besitz ist Eigentum.</li>
+  <li><strong>Er hat kein Gedächtnis.</strong> Der Schein weiß nicht, wer ihn zuletzt ausgegeben hat. Nichts verbindet dich mit dem Kaffee von heute Morgen.</li>
+  <li><strong>Jeder kann prüfen, ob er echt ist.</strong> Gegen das Licht halten, das Papier fühlen. Dafür braucht es kein Fachwissen.</li>
+</ol>
+<p>Kein verbreitetes digitales Geld bringt diese drei Eigenschaften zugleich zustande.</p>
+<p>Bitcoin liefert die erste und die dritte: Wer die Schlüssel hat, dem gehören die Coins, und jeder kann nachprüfen, dass das System ehrlich ist. Bei der zweiten versagt Bitcoin gründlich. Jeder je geschürfte Bitcoin trägt seine vollständige Geschichte dauerhaft und öffentlich mit sich. Jede Adresse, von der du je gesendet oder auf der du je empfangen hast, hängt in einem Graphen, den jeder auswerten kann. Deine Coins erinnern sich an alles, was du je mit ihnen gemacht hast. Und es gibt eine leisere Lücke: Bitcoin lässt sich offline als QR-Code aufbewahren, aber nicht so bezahlen wie mit einem Geldschein — ihn auszugeben heißt, eine Transaktion zu senden. Marigold ist ausdrücklich so gebaut, dass ein Schein wie Bargeld von Hand zu Hand gehen kann.</p>
+<p>Privacy-Coins wie Monero und Zcash versuchen das zu lösen, indem sie die Geschichte verschlüsseln. Das Verstecken gelingt ihnen — aber genau die Kryptografie, die versteckt, schafft zwei neue Probleme. Erstens kann kaum jemand selbst nachprüfen, dass das System ehrlich ist. Du vertraust Fachleuten, die du nie getroffen hast, dass in der Mathematik kein Fehler steckt und keine Hintertür. Zweitens werfen Aufsichtsbehörden einen Blick auf die komplizierte Kryptografie und stufen die Währung entsprechend ein — Delistings, Auflagen und eine feindselige Behandlung folgen nicht daraus, was die Währung tut, sondern daraus, wie sie es tut.</p>
+<p>Am Ende hast du die Wahl zwischen Transparenz ohne Privatsphäre und Privatsphäre ohne Vertrauen. Bargeld bot beides, ganz mühelos. Digitales Geld hat irgendwie vergessen, wie das geht.</p>
+
+<hr>
+
+<h2 id="insight"><span class="kicker">die einsicht</span>Die Spur nicht verwischen — gar keine hinterlassen</h2>
+<p>Stell dir vor, du stehst an einem Marktstand. Du gibst dem Händler einen Fünf-Euro-Schein. Der Händler legt ihn in die Kasse. Später am Tag gibt er genau diesen Schein beim Bäcker aus. Der Bäcker gibt ihn als Wechselgeld an den nächsten Kunden weiter.</p>
+<p>Jetzt die Frage: Wer kann diesen Schein zu dir zurückverfolgen? Niemand. Nicht, weil sein Weg verschlüsselt oder versteckt gewesen wäre — der Schein lag bei jedem Schritt offen sichtbar da —, sondern weil der Schein selbst nie festgehalten hat, wer ihn wem gereicht hat. Die Verbindung zwischen dir und dem Händler wurde nie aufgeschrieben. Sie bestand nur im Moment der Übergabe und war dann weg.</p>
+<p>Das ist der Unterschied zwischen Daten verstecken und Daten gar nicht erst sammeln. Privacy-Coins verstecken. Marigold sammelt nicht.</p>
+
+<hr>
+
+<h2 id="how"><span class="kicker">so funktioniert es</span>Scheine statt Konten</h2>
+<p>Die meisten Kryptowährungen funktionieren wie Bankkonten. Du hast eine Adresse (so etwas wie eine Kontonummer), und Transaktionen schieben Werte zwischen Adressen hin und her. Die Adressen sind öffentlich, und jede Bewegung zwischen ihnen wird für immer festgehalten. Ein Traum für Buchhalter und ein Albtraum für die Privatsphäre.</p>
+<p>Marigold funktioniert wie Bargeld. Es gibt keine Konten. Stattdessen verwaltet das System einen Bestand an <strong>Scheinen</strong> — denk an sie wie an digitale Geldscheine.</p>
+<p>Jeder Schein ist ein schlichter öffentlicher Eintrag:</p>
+<ul>
+  <li>Eine <strong>Seriennummer</strong> (wie die Seriennummer auf einem Geldschein)</li>
+  <li>Ein <strong>Wert</strong> (0,01, 0,1, 1, 10, 100, 1.000, 10.000 oder 100.000 MAGLD)</li>
+  <li>Ein <strong>Schloss</strong> (ein öffentlicher Schlüssel — wer den passenden Schlüssel hat, kann den Schein ausgeben)</li>
+</ul>
+<p>Das ist alles. Kein Name eines Eigentümers, keine Adresse, keine Identität. Der Schein weiß nicht, wer ihn hat. Er weiß nur, dass es einen Schlüssel gibt, und dass ihn ausgeben kann, wer das Schloss öffnet.</p>
+
+<h3>Bezahlen</h3>
+<p>Jemanden zu bezahlen ist wie einen Schein zu übergeben, nur mit einem Schritt mehr:</p>
+<ol>
+  <li><strong>Du gibst dem Empfänger den Schlüssel</strong> zum Schein (per QR-Code, per Nachricht oder sogar mündlich — so, wie du ein Foto weitergeben würdest).</li>
+  <li><strong>Der Empfänger tauscht sofort das Schloss aus</strong> — er schreibt eine Transaktion, die deinen Schlüssel durch einen ganz neuen ersetzt, den nur er kennt. Das ist in unter einer Sekunde bestätigt.</li>
+</ol>
+<p>Sobald der Tausch bestätigt ist, gehört der Schein unwiderruflich ihm. Dein Schlüssel passt nicht mehr. Die Zahlung ist abgeschlossen.</p>
+<p>Umgekehrt geht es auch: Wenn der Empfänger dir seinen neuen Schlüssel vorab schicken kann, etwa mit einer Zahlungsaufforderung, tauschst du das Schloss gleich gegen seinen Schlüssel aus. Dein Schlüssel verlässt dein Gerät dann nie.</p>
+<p>Der dritte Weg ist für den Fall, dass der Empfänger gerade nicht da ist. Du tauschst das Schloss gegen einen Schlüssel aus, den nur er besitzt, und setzt eine Frist. Bis zur Frist kann nur er den Schein an sich nehmen; ab der Frist kannst nur noch du ihn zurückholen. Er holt ihn ab, wann er will; tut er es nie, gehört das Geld von selbst wieder dir. Die Frist setzt das Netzwerk durch, nicht irgendeine Wallet.</p>
+<p>Alle drei Wege enden gleich: Der Schein liegt unter einem Schlüssel, den nur der Empfänger kennt.</p>
+
+<h3>Teilen und Zusammenlegen</h3>
+<p>Scheine gibt es in festen Werten, genau wie beim Bargeld. Wenn du 30 MAGLD zahlen willst und einen 100-MAGLD-Schein hast, <strong>teilst</strong> du ihn in zehn 10-MAGLD-Scheine. Drei davon gibst du weiter. Sieben behältst du. Wechselgeld — wie beim Bargeld.</p>
+<p>Andersherum lassen sich zehn 10-MAGLD-Scheine zu einem 100-MAGLD-Schein <strong>zusammenlegen</strong>. Die Werte gehen in Zehnerschritten, deshalb ist jeder Betrag mit einer kleinen Handvoll Scheine zahlbar.</p>
+
+<h3>Was das System aufzeichnet</h3>
+<p>Jede Operation — erzeugen, Schloss austauschen, teilen, zusammenlegen, einlösen — ist öffentlich und offen sichtbar. Was niemand sieht, ist, <strong>wer</strong> es war, denn das System kennt kein „Wer“. Es gibt kein Absenderfeld. Kein Empfängerfeld. Kein Adressbuch. Kein Konto.</p>
+<p>Das System hält fest, dass ein Schein den Besitzer gewechselt hat. Wer die Besitzer sind, hält es nicht fest. Ein Schein mit Frist zeigt außerdem seine Bedingungen — die Frist und den Schlüssel, zu dem er zurückgeht — solange die Frist läuft.</p>
+
+<hr>
+
+<h2 id="realworld"><span class="kicker">in der praxis</span>Marigold im Alltag</h2>
+<p>Weil ein Marigold-Schein nichts weiter ist als ein Schlüssel, ist der Umgang damit im Alltag so einfach wie der mit Bargeld. So geht es:</p>
+
+<h3>Ausdrucken und ausgeben</h3>
+<p>Jeder Schein in deiner Wallet-App lässt sich als <strong>QR-Code</strong> anzeigen. Du kannst diesen QR-Code auf ein Blatt Papier drucken, es zusammenfalten und in deine Brieftasche stecken — direkt neben die Kreditkarten und den Führerschein. Dieses Stück Papier <em>ist</em> das Geld. Zeig es jemandem, er scannt es, tauscht das Schloss aus, und der Schein gehört ihm. Dein Schlüssel passt nicht mehr. Das Papier in deiner Tasche ist jetzt wertlos — der Wert ist zu ihm gewandert.</p>
+<p>Das ist nicht bildlich gemeint. Im gedruckten QR-Code steckt der echte Schlüssel. Ihn zu verlieren ist, als würdest du einen Hundert-Euro-Schein verlieren: Wer ihn findet, kann ihn ausgeben. Ihn sicher zu verwahren ist dieselbe Verantwortung wie bei Bargeld. Es gibt keine Hotline, keinen Knopf „als gestohlen melden“, keine Bank, die die Zahlung zurückholt. Genau das heißt Inhaberpapier, und darum geht es hier.</p>
+
+<h3>Verschenken</h3>
+<p>Eine Geburtstagskarte mit einem gedruckten QR-Code darin ist nicht zu unterscheiden von einer Geburtstagskarte mit einem Fünfzig-Euro-Schein darin. Der Beschenkte scannt ihn, tauscht sofort das Schloss aus, und der Schein gehört unwiderruflich ihm. Kein Konto einrichten, keine Wartezeit. Er macht den Umschlag auf und hat das Geld in der Hand.</p>
+
+<h3>Vererben</h3>
+<p>Ein versiegelter Umschlag im Bankschließfach, mit gedruckten QR-Codes für mehrere Scheine, wirkt genau wie ein Umschlag voll Bargeld. Wer ihn öffnet, hat die Schlüssel. Wer die Schlüssel hat, hat die Scheine. Es braucht keinen Testamentsvollstrecker, kein Nachlassgericht, keine Erlaubnis von dritter Seite, damit der Wert übergeht — wobei, wie bei Bargeld, die <em>rechtliche</em> Seite des Erbens eine eigene Sache ist, die das System nicht regelt und nicht regeln kann. Das System garantiert nur eines: Wer den Schlüssel hat, hat den Schein.</p>
+
+<h3>Am Marktstand bezahlen</h3>
+<p>Du kaufst Tomaten. Der Händler zeigt einen QR-Code — seine Zahlungsaufforderung. Du scannst ihn mit deiner Wallet-App, wählst den Schein aus, mit dem du zahlen willst, und dein Handy tauscht das Schloss direkt gegen den Schlüssel des Händlers aus. Keine Sekunde später gehört der Schein ihm. Du steckst die Tomaten ein. Der Händler hat deinen Namen nie gesehen, deine Adresse nicht und dein Konto auch nicht. Du hast von ihm genauso wenig gesehen. Die Zahlung ist erledigt, endgültig und vergessen — wie beim Bargeld.</p>
+
+<h3>Bezahlt werden, während du weg bist</h3>
+<p>Veröffentliche einen einzigen Schlüssel — auf deiner Visitenkarte, im Schaufenster, in deinem Profil — und jeder kann dich zu jeder Stunde bezahlen. Jede Zahlung landet unter einem frischen Schlüssel, den nur deine Wallet aus dem veröffentlichten ableiten kann; die Chain zeigt also nie zwei Zahlungen, die am selben Ort ankommen. Eine Zahlung dorthin kann eine Frist tragen, sodass der Absender weiß, dass das Geld zu ihm zurückkommt, falls du es nie abholst. Deine Wallet holt ab, was wartet, sobald sie das nächste Mal läuft.</p>
+<h3>Kalt lagern</h3>
+<p>Angst vor Hackern? Druck deine Scheine als QR-Codes aus, leg sie in eine feuerfeste Kassette und lösch die App. Die Scheine liegen in der Blockchain. Die Schlüssel liegen auf Papier. Kein Gerät mit Internetanschluss hat sie. Wenn du zahlen willst, scannst du den QR-Code zurück in eine Wallet-App, tauschst sofort das Schloss aus (falls jemand das Papier während der Lagerung abfotografiert hat) und zahlst ganz normal.</p>
+
+<h3>Zwischen Wallets umziehen</h3>
+<p>Weil Scheine eigenständige Schlüssel sind und an keine Seed-Phrase und kein Konto gebunden, kannst du einen Schein jederzeit von einer Wallet-App in eine andere holen. Schlüssel in der einen App exportieren, in der anderen importieren. Keine Transaktion auf der Chain, keine Gebühr, überhaupt kein Kontakt mit dem Netzwerk. Dein Schein funktioniert in jeder Wallet gleich, die Marigold unterstützt — nimm die App, die dir gefällt, wechsle, wann du willst, dein Geld kommt mit.</p>
+<p>Der rote Faden: Ein Marigold-Schein ist ein Schlüssel, und ein Schlüssel lässt sich drucken, verschicken, in einen Umschlag falten, an den Kühlschrank heften oder auswendig lernen. Dem System ist egal, wie der Schlüssel von Mensch zu Mensch kommt, denn das System weiß nicht, dass es Menschen gibt. Es kennt nur Schlüssel und Scheine — und deshalb hat jeder Weg, auf dem man eine Banknote weitergeben kann, hier eine direkte digitale Entsprechung.</p>
+<p>Und nichts davon braucht eine Verbindung. Bitcoin lässt sich offline als QR-Code aufbewahren, aber nicht so ausgeben: Damit zu bezahlen heißt, eine Transaktion zu senden, also muss jemand online sein, und eine Wallet, die nie online ist, kann nicht bezahlen. Ein Marigold-Schein ist der Schlüssel selbst, also kann er offline von Hand zu Hand gehen, genau wie ein Geldschein; das Netz wird erst berührt, wenn der neue Besitzer das Schloss austauscht. Zum Bezahlen musst du nicht verbunden sein, und du brauchst keine Wallet, die ständig online ist.</p>
+
+<hr>
+
+<h2 id="phone"><span class="kicker">auf dem handy</span>Dein Handy ist eine Fernbedienung, keine Geldbörse</h2>
+<p>Alles, was du an deiner eigenen Tastatur tun kannst, geht auch vom Handy aus, in einem Telegram-Chat: Guthaben abfragen, jemanden bezahlen, einen Schein annehmen, eine Zahlungsaufforderung stellen, deinen Verlauf lesen, nachsehen, ob dein Miner läuft. Was sich ändert, ist nicht, was du tun kannst. Es ist, wo das Geld liegt — und das Geld liegt nicht auf dem Handy.</p>
+<p>Deine Wallet läuft zu Hause, auf dem, was ohnehin an bleibt: ein Laptop in der Schublade, ein kleiner Rechner neben dem Router. Sie hält sich mit der Chain auf Stand, sie verwahrt deine Scheine, und sie beantwortet deine Nachrichten. Das Handy in deiner Tasche hat keine Schlüssel und speichert keine Scheine. Es redet mit nichts außer Telegram. Verlierst du es, hast du eine Fernbedienung verloren.</p>
+<p>Der Bot gehört dir, nicht uns. Du legst ihn in Telegram in etwa zwei Minuten an, gibst deiner Wallet das Token und verbindest beide mit einem Code. Von da an antwortet deine Wallet genau diesem einen Telegram-Konto und ignoriert jedes andere. Kein Marigold-Server dazwischen, kein Konto bei uns, keine Maschinenflotte von uns, auf die dein Handy angewiesen wäre. Deine Wallet ruft bei Telegram an; bei ihr ruft niemand an, und an deinem Router musst du nichts öffnen.</p>
+<p>Das Ausgeben ist abgesichert wie bei einer Bankkarte: eine PIN vor allem, was Geld bewegt, eine Sperre nach drei Fehlversuchen, die nur der Rechner zu Hause aufheben kann, und ein Tageslimit, das du selbst festlegst. Dieses Telegram-Konto kann jetzt Geld bewegen, also braucht es Zwei-Faktor-Authentifizierung — der Bot sagt dir das beim ersten Mal, wenn du mit ihm sprichst.</p>
+<p>Derselbe Chat bewahrt auch dein Backup auf. Sobald du es einmal verlangst, legt die Wallet dort eine verschlüsselte Kopie jeder Wallet auf deinem Rechner ab — der, die du benutzt, und der, die du beiseitegelegt hast — und hält sie von allein aktuell — jeden Tag eine vollständige Kopie, die Änderungen innerhalb weniger Minuten nach einer Zahlung, nur die letzten beiden Kopien bleiben im Chat — still, ohne Benachrichtigung. Stirbt der Rechner zu Hause, leitest du diese Nachrichten an eine frische Wallet zurück, und alles ist wieder da. Die Kopie jeder Wallet ist mit den 24 Wörtern dieser Wallet verschlossen und mit nichts sonst: nicht mit deinem Wallet-Passwort, das du jeden Tag tippst und das du dir merken können wolltest — und das jeder, der eine Kopie der Datei hat, in aller Ruhe durchprobieren könnte. Die 24 Wörter lassen sich nicht erraten. Schreib sie auf, wenn die Wallet sie dir zeigt — sie fragt dich anschließend nach zweien davon, um sicherzugehen —, und ein Backup auf einem fremden Server ist für alle außer dir nur Rauschen.</p>
+<p>Die Grenzen, ganz offen. Wenn der Rechner zu Hause aus ist, kann das Handy gar nichts: kein Guthaben, kein Bezahlen, kein Annehmen. Ein Zahlungscode, der durch einen Chat geht, ist unterwegs ein Inhaberpapier, genau wie die gedruckten QR-Codes weiter oben — wer ihn zuerst liest, kann ihn einlösen. Und eine richtige Handy-App, die selbst Schlüssel verwahrt, ist eine Aufgabe für später und wahrscheinlich für jemand anderen. Das hier ist die Version, bei der du niemandem vertrauen musst.</p>
+<p>Es gibt noch eine zweite Art, das Handy zu nutzen, ganz ohne Bot und komplett offline: als Ort, an dem Scheine als Bilder liegen. Ein Schein ist ein Schlüssel, und ein QR-Code dieses Schlüssels ist das Geld selbst; ein Handy mit ein paar solcher Bilder ist eine Geldbörse mit ein paar Scheinen darin — und einen davon weiterzugeben braucht kein Netz, kein Konto und keine App, nur einen Bildschirm, den der andere abscannen kann. Behandle sie genau wie Bargeld: Wer eines sieht, kopiert oder scannt, kann den Schein an sich nehmen, indem er sein eigenes Schloss davorhängt — ein Screenshot in einem geteilten Album ist ein Geldschein, der auf dem Tisch liegen bleibt. Marigold hat mit Absicht keine eigene Handy-App. Die vollständige Wallet läuft auf einem Rechner, den du kontrollierst, und das Handy ist entweder ihre Fernbedienung oder eine Tasche für Scheine.</p>
+
+<hr>
+
+<h2 id="observer"><span class="kicker">ehrliche grenzen</span>Was ein Beobachter sehen kann — und was nicht</h2>
+<p>Marigold ist kein Privacy-Coin, und dieses Litepaper tut auch nicht so. Hier steht genau, was jemand herausfinden kann, der das System beobachtet:</p>
+<div class="cansee"><p><strong>Sichtbar ist:</strong> Jeder Schein, jeder Wert, jede Operation, die Gesamtmenge und der vollständige aktuelle Zustand des Systems. Alles liegt offen da. Nichts ist verschlüsselt, zu keinem Zeitpunkt.</p></div>
+<div class="cansee"><p><strong>Sichtbar ist:</strong> Die Kette der Operationen — welcher Schein zu welchem neuen Schein wurde, wann geteilt und zusammengelegt wurde, zeitliche Muster. Wer die öffentlichen Aufzeichnungen hartnäckig genug durchgeht, erkennt Verhaltensmuster: schnelle Zahlungen hintereinander, erst teilen und dann ausgeben, oder den täglichen Rhythmus eines Händlers aus Annehmen und Zusammenlegen.</p></div>
+<div class="cansee"><p><strong>Sichtbar ist:</strong> Wer Scheine erzeugt und eingelöst hat — vorausgesetzt, es gelingt, eine gewöhnliche Blockchain-Adresse einer echten Person zuzuordnen. Die Stellen, an denen Marigold an die herkömmliche Blockchain-Welt andockt, liegen vollständig offen.</p></div>
+<div class="cannotsee"><p><strong>Nicht sichtbar ist:</strong> Irgendeine Identität hinter einer Zahlung innerhalb des Systems. Da ist nichts zu sehen, weil die Daten nie aufgezeichnet wurden.</p></div>
+<p>Ein Schein geht in allen anderen Scheinen desselben Werts auf — ein 100-MAGLD-Schein sieht aus wie jeder andere 100-MAGLD-Schein, und weiter als bis zu dieser Gruppe reicht die Anonymität nicht. Wallet-Software kann Verhaltensmuster verwischen: Zeitpunkte leicht streuen, Operationen bündeln, unterschiedliche Scheingrößen für Gebühren nehmen. Aber das sind gute Gewohnheiten, keine Zauberei. Mehr behauptet Marigold nicht.</p>
+
+<hr>
+
+<h2 id="honest"><span class="kicker">die rechnung</span>Warum es ehrliches Geld ist</h2>
+<p>Alle paar Sekunden prüft jeder Teilnehmer eine einzige Regel:</p>
+<div class="rule">
+  <div class="kicker">die erhaltungsregel</div>
+  <p><strong>Alle vorhandenen Scheine + alle Coins auf der herkömmlichen Seite = alle je geschürften Coins.</strong></p>
+</div>
+<p>Stimmt das nicht, ist etwas faul, und das Netzwerk sieht es sofort. Die Geldmenge ist in jedem Augenblick nachprüfbar — nicht, weil man einem Prüfer glaubt, nicht, weil man einem komplizierten Beweissystem glaubt, sondern mit der Sorte Rechnen, die jeder beherrscht.</p>
+<p>Innerhalb des Systems entsteht nie Wert und geht nie Wert verloren. Eine Gebühr zu zahlen nimmt einen Schein aus dem Bestand, aber sein Wert wird dem Miner gutgeschrieben und kann jederzeit wieder als neuer Schein erzeugt werden. Die Erhaltungsregel gilt absolut und ausnahmslos.</p>
+
+<hr>
+
+<h2 id="chain"><span class="kicker">die chain</span>Schnell genug, um sich wie Bargeld anzufühlen</h2>
+<p>Die Regel für den Abschluss ist einfach: Ein Schein gehört dir, sobald dein Schlosstausch im Netzwerk bestätigt ist. Das heißt: <strong>Bestätigungszeit ist Übergabezeit.</strong> Bei Bitcoin ständest du zehn Minuten am Marktstand. Bei Ethereum etwa zwölf Sekunden. Bei Marigold unter einer Sekunde.</p>
+<p>Marigold läuft auf einer Proof-of-Work-Blockchain, die ungefähr 10 Blöcke pro Sekunde erzeugt und damit in unter einer Sekunde bestätigt. Die Technik darunter stammt vom Kaspa-Projekt — eine schnelle, zuverlässige, gut erprobte Blockchain. Marigold setzt das Scheinsystem und seine Ökonomie obendrauf und lässt die Basisschicht unangetastet, weil sie ihre Arbeit außergewöhnlich gut macht.</p>
+<p><strong>Ein Wort zum Energieverbrauch.</strong> Marigold verbraucht nicht wenig Energie, und das behauptet hier auch niemand — eine Proof-of-Work-Chain zieht so viel Mining an, wie ihre Belohnungen wert sind, und ein erfolgreiches Marigold wird da keine Ausnahme sein. Der Punkt ist ein anderer: Nichts davon wird fürs Warten ausgegeben. Eine klassische Blockchain kann pro Runde nur einen Block annehmen; parallel geschürfte Blöcke landen im Müll, und das Netzwerk bleibt nur sicher, indem es langsam bleibt. Die Chain, auf der Marigold läuft, behält jeden Block — Blöcke, die im selben Moment gefunden werden, werden gemeinsam ins Hauptbuch eingewoben und zählen alle —, und deshalb liefert derselbe Sicherheitsaufwand zehn Blöcke pro Sekunde und einen Abschluss in unter einer Sekunde statt einer Warteschlange von zehn Minuten. Pro Zahlung ist das ein gewaltiger Unterschied in der Effizienz. Insgesamt ist es dieselbe ehrliche Rechnung wie alles andere hier: Energie im Verhältnis zu dem Wert, den sie schützt.</p>
+
+<hr>
+
+<h2 id="economics"><span class="kicker">ökonomie</span>Die Ökonomie auf einen Blick</h2>
+<ul class="facts">
+  <li><b>Menge:</b> 210.000.000 MAGLD, harte Obergrenze. Nichts vorab geschürft, kein Entwicklerfonds, keine Zuteilung irgendeiner Art.</li>
+  <li><b>Start:</b> Fairer Start ab Tag eins. Die Software steht vorab allen zur Verfügung. Alle fangen unter gleichen Bedingungen an.</li>
+  <li><b>Ausgabe:</b> Gleichmäßig und allmählich — die Mining-Belohnung halbiert sich alle drei Jahre, ohne plötzliche Einbrüche. Etwa 21 % werden im ersten Jahr geschürft, rund 90 % bis zum zehnten.</li>
+  <li><b>Kleinste Einheit:</b> 1 MAGLD = 100.000.000 Blütenblätter.</li>
+  <li><strong>Kleinster Schein:</strong> 0,01 MAGLD, und die Gebühr ist ein solcher Schein. Sollte 1 MAGLD einmal mehr als etwa einen Dollar wert sein, kommt per Netzwerk-Upgrade ein 0,001-Schein (oder ein kleinerer) hinzu, und die Gebühr wird dieser neue kleinste Schein; jeder bestehende Schein bleibt, wie er ist.</li>
+  <li><b>Was eine Zahlung kostet:</b> 0,01 MAGLD — ein Hundertstel Coin — für jede alltägliche Zahlung, egal wie viel du schickst. Die Gebühr ist ein einzelner kleiner Schein, den du mit der Zahlung übergibst, deshalb kostet es dieselbe Gebühr, einen Kaffee oder ein Auto zu bezahlen. Nur ungewöhnlich große Operationen, die Dutzende Scheine auf einmal bündeln, steigen auf zwei oder drei Hundertstel.</li>
+  <li><b>Gebühren:</b> Alle Gebühren gehen an die Miner. Nichts wird verbrannt, nichts umgeleitet. Eine Bargeldwirtschaft — in der jede Zahlung eine Transaktion auf der Chain ist — bringt stetige Gebühreneinnahmen, mit denen Chains als reiner Wertspeicher nicht mithalten können.</li>
+</ul>
+
+<hr>
+
+<h2 id="security"><span class="kicker">die anker</span>Eine kleine Absicherung, die bleibt</h2>
+<p>Eine neue Proof-of-Work-Chain hat wenig Rechenleistung hinter sich, und wenig Rechenleistung lädt zu Angriffen ein. Marigold hat eine vollständig offengelegte Absicherung namens <strong>Finalitätsanker</strong>: Fünf öffentlich benannte Treuhänder unterschreiben in regelmäßigen Abständen gemeinsam einen aktuellen Block — mindestens 3 von 5 müssen mitmachen — und machen ihn damit endgültig. Einen verankerten Block kann niemand rückgängig machen, mit wie viel Rechenleistung auch immer.</p>
+<p>Die Treuhänder können keine Transaktionen zensieren, keine Coins erzeugen, niemandes Geld bewegen und keine Blöcke produzieren. Ihre einzige Macht ist, das Rückgängigmachen abgeschlossener Transaktionen zu verhindern. Verstummen sie, läuft die Chain als gewöhnliches Proof-of-Work-Netz weiter — etwas weniger geschützt, aber voll funktionsfähig.</p>
+<p>Frühere Fassungen dieses Papiers nannten die Anker Stützräder, die abgenommen werden, sobald das Netz stark genug ist. Sie bleiben, und der Grund ist deine Wallet. Die meisten Wallets betreiben keinen eigenen Knoten: Deine Wallet fragt einen öffentlichen Rechner nach dem jüngsten Anker, prüft die Unterschriften der Treuhänder darauf, prüft die Scheine, die er ihr aushändigt, gegen diesen verankerten Block, findet darunter deine eigenen, ohne irgendwem zu sagen, welche das sind, und folgt der Chain von dort an. Der Anker ist das Einzige, woran deine Wallet einen öffentlichen Rechner messen kann. Ohne ihn müsste eine Wallet ohne Knoten diesem Rechner in allem aufs Wort glauben.</p>
+<p>Die ehrliche Aussage lautet also: Den fünf Treuhändern wird zugetraut, keinen falschen Anker zu unterschreiben, solange Marigold läuft. Drei von ihnen gemeinsam könnten es; mit einem öffentlichen Rechner, der mitspielt, könnten sie eine Wallet ohne Knoten in die Irre führen. Wer keinen Treuhänder dazwischen haben will, kann einen eigenen Knoten betreiben, der jeden Block selbst prüft. Die Gründer wählen die ersten fünf Treuhänder, nicht die letzten: Über ihre Ablösung sollen künftig die entscheiden, die Scheine halten, und wie ein Treuhänder an einen Nachfolger übergibt, wird gerade entworfen.</p>
+<p>Im öffentlichen Testnetz läuft die Absicherung: fünf Treuhänderschlüssel, etwa alle dreißig Sekunden ein Anker, jeder Knoten setzt ihn durch, jede Wallet startet vom jüngsten Anker. Die Treuhänder des Testnetzes sind Wegwerfschlüssel für die Probe; die echten werden zum Start gewählt.</p>
+
+<hr>
+
+<h2 id="isandisnot"><span class="kicker">in einem satz</span>Was Marigold ist — und was nicht</h2>
+<p><strong>Marigold ist</strong> digitales Bargeld. Scheine sind Inhaberpapiere. Wer den Schlüssel hat, dem gehört der Schein. Wer den Schlüssel weitergibt, hat bezahlt. Die Chain führt lückenlos Buch über Werte und schweigt über Menschen — genau wie ein Geldschein.</p>
+<p><strong>Marigold ist kein</strong> Privacy-Coin. Nichts ist verschlüsselt. Nichts ist versteckt. Der Unterschied ist keine Beschönigung: Privacy-Coins verbergen aufgezeichnete Daten mit Kryptografie, und Marigold zeichnet keine Daten auf, die man verbergen müsste. Was es mit Bargeld teilt, ist genau benannt und ehrlich begrenzt — das System führt von Grund auf lückenlos Buch über <em>Werte</em> und schweigt von Grund auf über <em>Menschen</em>.</p>
+<p><strong>Marigold ist</strong> fünf Operationen, eine Erhaltungsregel, ein offen sichtbarer Zustand, gewöhnliche digitale Signaturen, eine feste Geldmenge, die jeder jederzeit nachrechnet, auf einem Netzwerk, das schnell genug ist, damit sich das Weitergeben eines Scheins anfühlt wie das Weitergeben einer Banknote.</p>
+<p>Alles, was es tut, können die Leute nachprüfen, für die es gemacht ist.</p>
+
+<div class="actions" style="margin-top:2.5rem">
+  <a class="btn gold" href="/litepaper/marigold-litepaper.pdf" download>Das PDF herunterladen (englisch)</a>
+</div>
+
+</article>
+
+</main>
+
+<footer>
+  <div class="foot-text" data-lang="de" lang="de">
+    <a href="https://marigold.cash/">marigold.cash</a> &middot; <a href="https://marigoldcash.t.me">marigoldcash.t.me</a><br>
+    Kein Token-Verkauf. Kein Vorverkauf. Es gibt noch nichts zu kaufen.<br>
+    Wenn es etwas Echtes gibt, steht es hier.
+  </div>
+
+<!-- chrome:footer -->
+<footer class="site-foot inband">
+  <div class="inner">
+    <ul class="links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/litepaper/">Litepaper</a></li>
+      <li><a href="/whitepaper/">Whitepaper</a></li>
+      <li><a href="/faq/">Questions</a></li>
+      <li><a href="/companies/">Companies</a></li>
+      <li><a href="/about/">About</a></li>
+    </ul>
+    <ul class="links">
+      <li><a href="https://github.com/marigoldcash">GitHub</a></li>
+      <li><a href="https://x.com/marigoldcash">X</a></li>
+      <li><a href="https://www.youtube.com/@marigoldcash">YouTube</a></li>
+      <li><a href="https://marigoldcash.t.me">Telegram</a></li>
+    </ul>
+  </div>
+</footer>
+<a class="to-top" href="#top" id="toTop" aria-label="Back to the top" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</a>
+<script>
+  (function () {
+    var b = document.getElementById("toTop"); if (!b) return;
+    var show = function () { b.hidden = (window.scrollY || document.documentElement.scrollTop) < 600; };
+    window.addEventListener("scroll", show, { passive: true }); show();
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
+      var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+    });
+  })();
+</script>
+<!-- /chrome:footer -->
+</footer>
+
+
+</body>
+</html>

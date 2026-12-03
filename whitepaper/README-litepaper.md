@@ -7,7 +7,8 @@ One document, eight languages, three copies, two repositories. `marigold-litepap
 | `marigold-litepaper.md` | the English text master | you edit this |
 | `translations/marigold-litepaper.<lang>.md` | the same document in another language | a translator edits this |
 | `translations/chrome.json` | the words that belong to the design, not the text: headline, strapline, buttons, footer, the lowercase kickers — in every language, English included | you edit this |
-| `litepaper-web.html` | the web page, all eight languages in one file | **rewritten** by `sync-litepaper.py` |
+| `litepaper-web.html` | the English web page, the one whose design a person edits | **rewritten** by `sync-litepaper.py` |
+| `litepaper-web.<lang>.html` | the same page in each other language, at its own address | **written** by `sync-litepaper.py` from the English page |
 | `litepaper-brochure.html` | print source for the PDF (English) | **checked** by `sync-litepaper.py` |
 | `marigold-litepaper.pdf` | the download (English) | built by `build-litepaper-pdf.sh` |
 | `marigoldcash.github.io:litepaper/` | what the public sees | copied, see below |
@@ -27,21 +28,20 @@ Then publish, from a checkout of `marigoldcash/marigoldcash.github.io`:
 
 ```sh
 cp litepaper-web.html      <pages>/litepaper/index.html
+for l in es de fr it pt ru zh; do mkdir -p <pages>/$l/litepaper && cp litepaper-web.$l.html <pages>/$l/litepaper/index.html; done
 cp marigold-litepaper.pdf  <pages>/litepaper/marigold-litepaper.pdf
 ```
 
-## Day, night, and the language picker
+## One address per language
 
-Both controls live in the page's top row and need nothing from you. The theme is a set of CSS variables with three states — the reader's choice, stored; failing that, the operating system's; failing that, day — and the toggle writes `data-theme` on `<html>`. The language works the same way with `data-doclang`, which is why switching is instant and cannot flash the wrong language: every language is already in the file, and CSS shows one. First visit picks up `?lang=es`, then a stored choice, then the browser's own language, then English.
-
-With JavaScript off the page reads in English and cannot switch. That is the whole degradation.
+Each language is its own page: `marigold.cash/litepaper/` is English, `marigold.cash/es/litepaper/` Spanish, and so on. A search engine can find each one, and a link shared in a chat previews in its language. The day/night toggle, the language picker and the first-visit choice of language belong to the site's shared chrome, stamped onto these pages by `tools/chrome.py` in the site repository: the picker goes to the same page in the other language, a choice is remembered, and on a first visit the browser's language decides. Old links from when every language lived in one page, `/litepaper/?lang=de#phone-de`, still land on the right section of the German page.
 
 ## Adding a language
 
 1. Translate `marigold-litepaper.md` into `translations/marigold-litepaper.<lang>.md`, keeping **the same shape**: the same number of headings, paragraphs and list items, in the same order, with the same `**bold**` spans. The generator maps block *n* of the translation onto block *n* of the English markup, so shape is the contract. `./sync-litepaper.py` reports a translation whose shape has drifted and leaves that language out of the page rather than writing it in broken.
 2. Add a block for it in `translations/chrome.json` — copy the English one and translate every value. Kickers are keyed by the **English** heading they sit above, so a reworded heading shows up as a missing kicker instead of silently keeping one that no longer fits.
-3. Add the language to the `LANGS` list in the page's head script and to the language rules in its stylesheet, both of which name the codes explicitly.
-4. Run `./sync-litepaper.py`. The new language is stamped out of the English markup and appears in the picker.
+3. Add the language to the site's tools (`LANGS` in `tools/i18n.py` and the picker in `tools/topbar.html` in the site repository).
+4. Run `./sync-litepaper.py`. The new language is written to `litepaper-web.<lang>.html`, stamped out of the English page; copy it to the site and run its chrome tool.
 
 The PDF stays English, which is why every other language's download button says so.
 

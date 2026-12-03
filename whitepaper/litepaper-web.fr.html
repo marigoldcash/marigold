@@ -1,0 +1,408 @@
+<!doctype html>
+<!--
+  GENERATED TEXT — do not edit the words in this file, in either repository.
+
+  This is the English litepaper. Each other language is its own file beside
+  it, litepaper-web.<lang>.html, at its own address on the site
+  (marigold.cash/es/litepaper/ and so on), stamped out of this one.
+
+  English prose comes from whitepaper/marigold-litepaper.md; every other
+  language from whitepaper/translations/marigold-litepaper.<lang>.md; the
+  headline, kickers, edition line, footer and page title from
+  whitepaper/translations/chrome.json. Edit them there, run
+  whitepaper/sync-litepaper.py, rebuild the PDF, and copy the eight files to
+  the site (README-litepaper.md says where).
+
+  The design — classes, plates, chips, kickers — IS this file's own and is
+  never touched by the sync; only prose is, and every language inherits the
+  design from here. The note header, top bar and footer between the chrome:
+  markers belong to the site and are restamped there by tools/chrome.py.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livre blanc abrégé Marigold — de l'argent liquide numérique, au quotidien</title>
+<meta name="description" content="Marigold est de l&#x27;argent liquide numérique : des billets au porteur que vous détenez, remettez et comprenez. Le livre blanc abrégé, lisible sur tout appareil, en huit langues.">
+<meta property="og:title" content="Le livre blanc abrégé de Marigold">
+<meta property="og:description" content="Le fonctionnement de Marigold expliqué sans jargon, en huit langues.">
+<meta property="og:url" content="https://marigold.cash/fr/litepaper/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://marigold.cash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Marigold specimen note: digital cash in fixed notes of 1, 10, 100 and 1,000">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@marigoldcash">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/chrome.css?v=746dca38">
+<style>
+  /* Day. The complete palette lives here; night below redefines only the
+     tokens, so nothing is ever left holding one theme's colour on the
+     other theme's ground. */
+  :root{
+    --gold:#e4a33d; --amber:#c9761f; --petal:#f3cf82;
+    --page-bg:#efe7d3; --page-fg:#141f19;
+    --band-bg:#18291f; --band-fg:#efe7d3; --band-dim:#9aa894;
+    --plate-bg:#18291f; --plate-fg:#efe7d3;
+    --kicker:#c9761f; --edge:#0f1813;
+    --hair:rgba(20,31,25,.14);
+    --code-bg:rgba(228,163,61,.16);
+    --micro:rgba(201,118,31,.55);
+  }
+  /* Night, for a reader who has not chosen: the deep green the rest of
+     marigold.cash is printed on. An explicit day choice still wins. */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page-bg:#0f1813; --page-fg:#e7dfcb;
+      --band-bg:#141f19; --band-fg:#efe7d3; --band-dim:#9aa894;
+      --plate-bg:#1d3226; --plate-fg:#efe7d3;
+      --kicker:#e4a33d;
+      --hair:rgba(239,231,211,.16);
+      --code-bg:rgba(228,163,61,.2);
+      --micro:rgba(228,163,61,.4);
+    }
+  }
+  /* Night, chosen. Same tokens, so the toggle wins in both directions. */
+  :root[data-theme="dark"]{
+    --page-bg:#0f1813; --page-fg:#e7dfcb;
+    --band-bg:#141f19; --band-fg:#efe7d3; --band-dim:#9aa894;
+    --plate-bg:#1d3226; --plate-fg:#efe7d3;
+    --kicker:#e4a33d;
+    --hair:rgba(239,231,211,.16);
+    --code-bg:rgba(228,163,61,.2);
+    --micro:rgba(228,163,61,.4);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--page-bg);color:var(--page-fg);font-family:"Fraunces",Georgia,serif;font-weight:300;
+       font-size:1.0625rem;line-height:1.75;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.32em;text-transform:uppercase}
+
+  /* Chinese and Russian fall through Fraunces (Latin only) to a system face;
+     naming one keeps the fall predictable instead of whatever is installed. */
+  [lang="zh-Hans"]{font-family:"Fraunces","Noto Serif CJK SC","Source Han Serif SC","Songti SC","Microsoft YaHei",serif;line-height:1.9}
+  [lang="ru"]{font-family:"Fraunces",Georgia,"Times New Roman",serif}
+
+  /* The top row: day/night on one side, language on the other. It stays put
+     while you read, and stays thumb-sized on a phone. */
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  .actions{margin-top:1.5rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.12em;
+       text-transform:uppercase;text-decoration:none;padding:.7rem 1.25rem;border-radius:6px}
+  .btn.gold{background:var(--gold);color:var(--edge);border:1px solid var(--amber)}
+  .btn.line{color:var(--petal);border:1px solid rgba(228,163,61,.5)}
+  .btn:hover{filter:brightness(1.06)}
+
+  main{max-width:62rem;margin:0 auto;padding:2.5rem 1.2rem 4rem}
+  h2{font-weight:500;font-size:clamp(1.35rem,4.5vw,1.7rem);line-height:1.25;margin:2.8rem 0 .4rem;text-wrap:balance}
+  h2 .kicker{display:block;color:var(--kicker);margin-bottom:.55rem}
+  h3{font-weight:500;font-size:1.12rem;margin:1.9rem 0 .35rem;text-wrap:balance}
+  p{margin:.85rem 0}
+  strong{font-weight:600}
+  em{font-style:italic}
+  ol,ul{margin:.85rem 0 .85rem 1.35rem}
+  li{margin:.45rem 0}
+  hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:2.6rem auto;width:70%}
+  .rule{background:var(--plate-bg);color:var(--plate-fg);border-radius:10px;border:1px solid var(--edge);
+        padding:1.1rem 1.2rem;margin:1.4rem 0;text-align:center}
+  .rule .kicker{color:var(--gold);margin-bottom:.5rem}
+  .rule p{margin:0;font-size:1.05rem}
+  code{font-family:"IBM Plex Mono",monospace;font-size:.85em;background:var(--code-bg);
+       border-radius:4px;padding:.08em .35em}
+  .facts{list-style:none;margin:1.2rem 0;padding:0}
+  .facts li{border-top:1px solid var(--hair);padding:.7rem 0;margin:0}
+  .facts li:last-child{border-bottom:1px solid var(--hair)}
+  .facts b{font-weight:600}
+  .cansee{border-left:3px solid var(--gold);padding:.15rem 0 .15rem 1rem;margin:1rem 0}
+  .cannotsee{border-left:3px solid var(--kicker);padding:.15rem 0 .15rem 1rem;margin:1rem 0}
+  footer{background:var(--band-bg);color:var(--band-dim);text-align:center;font-size:.9rem;
+         padding:2.2rem 1.25rem;line-height:1.9}
+  footer a{color:var(--petal);text-decoration:none}
+  .micro{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;
+         color:var(--micro);white-space:nowrap;overflow:hidden;text-align:center;padding:.5rem 0}
+</style>
+</head>
+<body>
+
+<!-- chrome:header -->
+<nav class="topbar">
+  <button class="tgl" id="themeBtn" type="button" aria-pressed="false">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/></svg>
+    <span class="sr" id="themeLabel">Switch between day and night</span>
+  </button>
+  <div class="grow"></div>
+  <label class="langpick">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+    <span class="sr" id="langLabel">Language</span>
+    <select id="langSel" aria-labelledby="langLabel">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="it">Italiano</option>
+      <option value="pt">Português</option>
+      <option value="ru">Русский</option>
+      <option value="zh">中文</option>
+    </select>
+  </label>
+</nav>
+<div class="sky">
+  <header class="note compact" aria-label="Marigold specimen note">
+    <div class="micro top" aria-hidden="true">marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · </div>
+
+    <span class="corner tl" aria-hidden="true">1</span>
+    <span class="corner tr" aria-hidden="true">10</span>
+    <span class="corner bl" aria-hidden="true">100</span>
+    <span class="corner br" aria-hidden="true">1000</span>
+
+    <div class="face">
+      <img class="rosette" src="/rosette.svg" width="118" height="118" alt="Marigold flower">
+
+      <p class="wordmark"><a href="/">Marigold</a></p>
+
+      <div class="head-text" data-lang="fr" lang="fr">
+    <h1>Le livre blanc abrégé</h1>
+    <p class="tag">l'explication non technique de son fonctionnement</p>
+    <p class="tag edition">Deuxième édition · octobre 2026</p>
+  </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <p class="status">Litepaper · eight languages</p>
+
+      <nav class="ways" aria-label="Pages">
+        <a href="/">Home</a>
+        <a aria-current="page" href="/litepaper/">Litepaper</a>
+        <a href="/whitepaper/">Whitepaper</a>
+        <a href="/faq/">Questions</a>
+        <a href="/companies/">Companies</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+
+    <div class="serial-row" aria-hidden="true">
+      <span>Nº 000002 — specimen</span>
+      <span>marigold.cash</span>
+    </div>
+
+    <div class="micro bottom" aria-hidden="true">marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · marigold · digital cash · </div>
+  </header>
+</div>
+<!-- /chrome:header -->
+
+<div class="micro" aria-hidden="true">marigold · litepaper · marigold · litepaper · marigold · litepaper · marigold · litepaper · marigold · litepaper</div>
+
+<main>
+
+<article data-lang="fr" lang="fr">
+
+<h2 id="problem"><span class="kicker">le problème</span>La monnaie numérique a oublié ce que l’argent liquide faisait bien</h2>
+<p>Sortez un billet de votre portefeuille. Remarquez trois choses :</p>
+<ol>
+  <li><strong>Celui qui le détient le possède.</strong> Pas de compte, pas d’identifiant, pas d’intermédiaire. La possession vaut propriété.</li>
+  <li><strong>Il n’a aucune mémoire.</strong> Le billet ne se souvient pas de qui l’a dépensé en dernier. Aucune trace ne vous relie au café que vous avez acheté ce matin.</li>
+  <li><strong>N’importe qui peut vérifier qu’il est authentique.</strong> On le regarde à la lumière, on tâte le papier. Aucune expertise particulière.</li>
+</ol>
+<p>Aucune monnaie numérique grand public ne réunit ces trois propriétés à la fois.</p>
+<p>Bitcoin vous offre la première et la troisième : détenir vos clés, c’est posséder vos pièces, et n’importe qui peut vérifier que le système est honnête. Mais il échoue lourdement sur la deuxième. Chaque bitcoin jamais miné traîne son historique complet, en permanence et en public. Chaque adresse depuis laquelle vous avez envoyé ou reçu se retrouve cousue à toutes les autres dans un graphe que n’importe qui peut analyser. Vos pièces se souviennent de tout ce que vous avez fait avec elles. Il y a aussi une lacune plus discrète : le bitcoin peut être conservé hors ligne sous forme de code QR, mais il ne permet pas de payer comme le fait un billet hors ligne — le dépenser, c’est diffuser une transaction. Marigold est conçu précisément pour qu’un billet puisse passer de main en main comme des espèces.</p>
+<p>Les cryptomonnaies anonymes comme Monero et Zcash tentent d’y remédier en chiffrant l’historique. Elles réussissent à cacher — mais la cryptographie même qui permet de cacher crée deux problèmes nouveaux. D’abord, presque personne n’est en mesure de vérifier par soi-même que le système est honnête. Vous faites confiance à des experts que vous n’avez jamais rencontrés pour vous assurer que les mathématiques ne contiennent ni faille ni porte dérobée. Ensuite, les régulateurs jettent un coup d’œil à cette cryptographie complexe et classent la monnaie en conséquence : retraits de cotation, restrictions et traitement hostile découlent non pas de ce que fait la monnaie, mais de la façon dont elle le fait.</p>
+<p>Résultat : un paysage où il faut choisir entre la transparence sans vie privée et la vie privée sans confiance. L’argent liquide offrait les deux, sans effort. La monnaie numérique a fini par oublier comment.</p>
+
+<hr>
+
+<h2 id="insight"><span class="kicker">l'idée</span>Ne pas cacher la trace — ne pas en laisser</h2>
+<p>Imaginez-vous devant un étal de marché. Vous tendez un billet de cinq dollars au marchand. Le marchand le met dans sa caisse. Plus tard dans la journée, il dépense ce même billet à la boulangerie. La boulangerie le rend en monnaie au client suivant.</p>
+<p>Posez-vous la question : qui peut remonter de ce billet jusqu’à vous ? Personne. Non pas parce que le trajet du billet était chiffré ou dissimulé — le billet est resté visible de tous à chaque étape — mais parce que le billet lui-même n’a jamais enregistré qui le remettait à qui. Le lien entre vous et le marchand n’a jamais été écrit nulle part. Il a existé le temps de la remise, puis il a disparu.</p>
+<p>Voilà toute la différence entre cacher une information et ne jamais la recueillir. Les cryptomonnaies anonymes cachent. Marigold ne recueille rien.</p>
+
+<hr>
+
+<h2 id="how"><span class="kicker">comment ça marche</span>Des billets, pas des comptes</h2>
+<p>La plupart des cryptomonnaies fonctionnent comme des comptes bancaires. Vous avez une adresse (l’équivalent d’un numéro de compte) et les transactions déplacent de la valeur d’une adresse à l’autre. Les adresses sont publiques et chaque mouvement entre elles est enregistré pour toujours. Un rêve de comptable, un cauchemar pour la vie privée.</p>
+<p>Marigold fonctionne comme l’argent liquide. Il n’y a pas de comptes. Le système tient à la place un ensemble de <strong>billets</strong> — voyez-les comme des billets de banque numériques.</p>
+<p>Chaque billet est un enregistrement public tout simple :</p>
+<ul>
+  <li>Un <strong>numéro de série</strong> (comme celui imprimé sur un billet de banque)</li>
+  <li>Une <strong>valeur</strong> (0,01, 0,1, 1, 10, 100, 1 000, 10 000 ou 100 000 MAGLD)</li>
+  <li>Une <strong>serrure</strong> (une clé publique — qui détient la clé correspondante peut le dépenser)</li>
+</ul>
+<p>C’est tout. Pas de nom de propriétaire, pas d’adresse, pas d’identité. Le billet ne sait pas qui le détient. Il sait seulement qu’une clé existe et que celui qui parvient à l’ouvrir peut le dépenser.</p>
+
+<h3>Payer quelqu’un</h3>
+<p>Payer quelqu’un, c’est comme tendre un billet, avec une étape en plus :</p>
+<ol>
+  <li><strong>Vous donnez au destinataire la clé</strong> du billet (par QR code, par SMS, ou même à l’oral — comme vous partageriez une photo).</li>
+  <li><strong>Le destinataire change aussitôt la serrure</strong> — il inscrit une transaction qui remplace votre clé par une clé toute neuve que lui seul connaît. C’est confirmé en moins d’une seconde.</li>
+</ol>
+<p>Une fois ce changement confirmé, le billet lui appartient irrévocablement. Vous ne détenez plus de clé qui fonctionne. Le règlement est terminé.</p>
+<p>Autre possibilité : si le destinataire peut vous transmettre sa nouvelle clé à l’avance (par une demande de paiement, par exemple), vous changez la serrure directement pour la sienne. Votre clé ne circule nulle part.</p>
+<p>La troisième manière sert à payer quelqu’un qui n’est pas là. Vous changez la serrure pour une clé que lui seul détient, et vous y mettez une échéance. Jusqu’à l’échéance, lui seul peut prendre le billet ; à partir de l’échéance, vous seul pouvez le reprendre. Il l’encaisse quand il veut ; s’il ne le fait jamais, l’argent redevient le vôtre de lui-même. L’échéance est imposée par le réseau, pas par le portefeuille de qui que ce soit.</p>
+<p>Les trois manières finissent de la même façon : le billet est sous une clé que seul le destinataire connaît.</p>
+
+<h3>Diviser et fusionner</h3>
+<p>Les billets existent en valeurs fixes, exactement comme les espèces. Si vous devez payer 30 MAGLD et que vous détenez un billet de 100 MAGLD, vous le <strong>divisez</strong> en dix billets de 10 MAGLD. Vous en tendez trois. Vous en gardez sept. Faire la monnaie — comme avec l’argent liquide.</p>
+<p>Dans l’autre sens, dix billets de 10 MAGLD peuvent être <strong>fusionnés</strong> en un seul billet de 100 MAGLD. Les valeurs vont de dix en dix, si bien que n’importe quel montant se paie avec une petite poignée de billets.</p>
+
+<h3>Ce que le système enregistre</h3>
+<p>Toute opération — créer un billet, changer une serrure, diviser, fusionner, reconvertir un billet en pièces ordinaires — est publique et visible de tous. Ce que personne ne peut voir, c’est <strong>qui</strong> l’a faite, parce que le système n’a aucune notion de « qui ». Pas de champ expéditeur. Pas de champ destinataire. Pas de carnet d’adresses. Pas de compte.</p>
+<p>Le système enregistre qu’un billet a changé de mains. Il n’enregistre pas de quelles mains. Un billet sous échéance montre aussi ses conditions — l’échéance, et la clé vers laquelle il revient — tant que l’échéance court.</p>
+
+<hr>
+
+<h2 id="realworld"><span class="kicker">en pratique</span>Marigold dans la vie de tous les jours</h2>
+<p>Parce qu’un billet Marigold n’est rien d’autre qu’une clé, s’en servir dans la vie réelle est aussi simple que de se servir d’argent liquide. Voici comment :</p>
+
+<h3>Imprimez-le, dépensez-le</h3>
+<p>Chaque billet de votre application de portefeuille peut s’afficher sous forme de <strong>QR code</strong>. Vous pouvez imprimer ce QR code sur une feuille de papier, la plier et la glisser dans votre portefeuille en cuir — juste à côté de vos cartes bancaires et de votre permis de conduire. Ce bout de papier <em>est</em> l’argent. Montrez-le à quelqu’un : il le scanne, change la serrure, et le billet est à lui. Vous ne détenez plus de clé qui fonctionne. Le papier que vous avez en poche ne vaut plus rien — la valeur est passée entre ses mains.</p>
+<p>Ce n’est pas une métaphore. Le QR code imprimé contient la clé elle-même. Le perdre, c’est comme perdre un billet de cent dollars : celui qui le trouve peut le dépenser. Le garder en sécurité est exactement la même responsabilité que garder de l’argent liquide en sécurité. Il n’y a pas de numéro d’assistance, pas de bouton « signaler un vol », pas de banque pour annuler la transaction. C’est cela, être au porteur, et c’est tout l’intérêt.</p>
+
+<h3>Offrez-le</h3>
+<p>Une carte d’anniversaire avec un QR code imprimé à l’intérieur ne se distingue en rien d’une carte d’anniversaire contenant un billet de cinquante dollars. Le destinataire le scanne, change aussitôt la serrure, et le billet est irrévocablement à lui. Aucun compte à ouvrir, aucun délai d’attente. Il ouvre l’enveloppe, il a l’argent en main.</p>
+
+<h3>Laissez un héritage</h3>
+<p>Une enveloppe scellée dans un coffre, contenant les QR codes imprimés de plusieurs billets, fonctionne exactement comme une enveloppe de billets de banque. Qui l’ouvre détient les clés. Qui détient les clés détient les billets. Aucun exécuteur testamentaire, aucun tribunal des successions, aucune autorisation d’un tiers n’est nécessaire pour que la valeur change de main — même si, comme avec l’argent liquide, les dispositions <em>juridiques</em> de la succession sont une tout autre affaire, que le système ne règle pas et ne peut pas régler. Le système garantit une seule chose : détenir la clé, c’est détenir le billet.</p>
+
+<h3>Payez sur un marché</h3>
+<p>Vous achetez des tomates. Le marchand affiche un QR code : sa demande de paiement. Vous le scannez avec votre application de portefeuille, vous choisissez le billet avec lequel vous voulez payer, et votre téléphone change la serrure directement pour la clé du marchand. Moins d’une seconde plus tard, le billet est à lui. Vous empochez vos tomates. Le marchand n’a jamais vu votre nom, votre adresse ni votre compte. Vous n’avez jamais vu les siens. La transaction est réglée, définitive et oubliable — comme avec de l’argent liquide.</p>
+
+<h3>Être payé en votre absence</h3>
+<p>Publiez une seule clé — sur votre carte de visite, dans votre vitrine, sur votre profil — et n’importe qui peut vous payer à toute heure. Chaque paiement arrive sous une clé neuve que seul votre portefeuille sait déduire de celle que vous avez publiée ; la chaîne ne montre donc jamais deux paiements arrivant au même endroit. Un paiement vers cette clé peut porter une échéance, de sorte que l’expéditeur sait que l’argent lui revient si vous ne l’encaissez jamais. Votre portefeuille encaisse ce qui l’attend la prochaine fois qu’il tourne.</p>
+<h3>Rangez-le hors ligne</h3>
+<p>Les pirates vous inquiètent ? Imprimez vos billets sous forme de QR codes, rangez-les dans une boîte ignifugée et supprimez l’application. Les billets existent sur la blockchain. Les clés existent sur papier. Aucun appareil connecté à Internet ne les détient. Le jour où vous voulez dépenser, rescannez le QR code dans une application de portefeuille, changez aussitôt la serrure (au cas où quelqu’un aurait copié le papier pendant qu’il dormait là) et payez normalement.</p>
+
+<h3>Changez de portefeuille</h3>
+<p>Comme les billets sont des clés indépendantes, qui ne dépendent d’aucune phrase de récupération ni d’aucun compte, vous pouvez déplacer un billet d’une application de portefeuille à une autre quand bon vous semble. Exportez la clé d’une application, importez-la dans une autre. Aucune transaction sur la chaîne, aucun frais, aucune interaction avec le réseau. Votre billet fonctionne de la même façon dans tous les portefeuilles compatibles avec Marigold — choisissez l’application qui vous plaît, changez quand vous voulez, votre argent vous suit.</p>
+<p>Le fil conducteur : un billet Marigold est une clé, et une clé peut s’imprimer, s’envoyer par SMS, se plier dans une enveloppe, s’aimanter sur un frigo ou s’apprendre par cœur. Le système se moque de la façon dont la clé passe d’une personne à l’autre, parce qu’il ignore que les personnes existent. Il ne connaît que des clés et des billets — et c’est pourquoi chaque manière de faire circuler un billet de banque a ici un équivalent numérique direct.</p>
+<p>Et rien de tout cela n’exige de connexion. Le bitcoin peut être conservé hors ligne sous forme de code QR, mais pas dépensé ainsi : payer avec, c’est diffuser une transaction, donc quelqu’un doit être en ligne, et un portefeuille qui ne l’est jamais ne peut pas payer. Un billet Marigold est la clé elle-même : il peut passer de main en main hors ligne, exactement comme un billet de banque ; le réseau n’est touché que lorsque le nouveau détenteur décide de changer la serrure. Pas besoin d’être connecté pour payer, ni d’un portefeuille en ligne en permanence.</p>
+
+<hr>
+
+<h2 id="phone"><span class="kicker">sur votre téléphone</span>Votre téléphone est une télécommande, pas un portefeuille</h2>
+<p>Tout ce que vous faites à votre clavier, vous pouvez le faire depuis votre téléphone, dans une conversation Telegram : consulter votre solde, payer quelqu’un, recevoir un billet, émettre une demande de paiement, relire votre historique, vérifier que votre mineur tourne. Ce qui change, ce n’est pas ce que vous pouvez faire. C’est l’endroit où se trouve l’argent — et l’argent n’est pas sur le téléphone.</p>
+<p>Votre portefeuille tourne chez vous, sur ce qui reste allumé : un ordinateur portable au fond d’un tiroir, une petite machine posée à côté du routeur. Il se tient à jour avec la chaîne, il garde vos billets et il répond à vos messages. Le téléphone dans votre poche ne contient aucune clé et ne stocke aucun billet. Il ne parle à rien d’autre qu’à Telegram. Perdez-le : vous avez perdu une télécommande.</p>
+<p>Le bot est le vôtre, pas le nôtre. Vous le créez dans Telegram en deux minutes environ, vous confiez le jeton à votre portefeuille, et vous appariez les deux avec un code. À partir de là, votre portefeuille répond à ce seul compte Telegram et ignore tous les autres. Aucun serveur Marigold au milieu, aucun compte chez nous, aucun parc de machines que nous ferions tourner et dont votre téléphone dépendrait. Votre portefeuille appelle Telegram ; rien ne l’appelle, et il n’y a aucun port à ouvrir sur votre routeur.</p>
+<p>Les dépenses sont protégées comme celles d’une carte bancaire : un code avant toute opération qui déplace de l’argent, un blocage après trois erreurs que seule la machine restée chez vous peut lever, et un plafond quotidien que vous fixez vous-même. Ce compte Telegram peut désormais déplacer de l’argent : il lui faut donc une authentification à deux facteurs — le bot vous le dit dès votre premier échange avec lui.</p>
+<p>Le même fil de discussion garde votre sauvegarde. Dès que vous le lui demandez une fois, le portefeuille y dépose une copie chiffrée de tous les portefeuilles de votre ordinateur — celui que vous utilisez et celui mis de côté — et la tient à jour tout seul — une copie complète chaque jour, les changements quelques minutes après un paiement, seules les deux dernières copies restent dans la discussion — en silence, sans notification. Si la machine à la maison meurt, vous transférez ces messages à un portefeuille neuf et tout est là. La copie de chaque portefeuille est verrouillée par les 24 mots de ce portefeuille et par rien d’autre : pas par le mot de passe du portefeuille, que vous tapez chaque jour et que vous avez choisi pour pouvoir le retenir, et que quiconque détient une copie du fichier pourrait essayer à loisir. Les 24 mots, eux, ne se devinent pas. Notez-les quand le portefeuille vous les montre — il vous en redemandera deux pour s’en assurer — et une sauvegarde sur le serveur de quelqu’un d’autre n’est que du bruit pour tout le monde sauf vous.</p>
+<p>Les limites, sans détour. Quand la machine restée chez vous est éteinte, le téléphone ne peut plus rien faire : pas de solde, pas de paiement, pas de réception. Un code de paiement envoyé dans une conversation est une valeur au porteur tant qu’il circule, exactement comme les QR codes imprimés plus haut — le premier qui le lit peut se l’approprier. Quant à une vraie application mobile, qui détiendrait elle-même les clés, c’est un chantier pour plus tard, et sans doute pour quelqu’un d’autre. Ceci est la version qui ne vous demande de faire confiance à personne.</p>
+<p>Il y a une seconde façon d’utiliser le téléphone, sans aucun bot et entièrement hors ligne : comme un endroit où garder des billets sous forme d’images. Un billet est une clé, et le code QR de cette clé est l’argent lui-même ; un téléphone qui contient quelques images de ce genre est un portefeuille avec quelques billets dedans — et en remettre un ne demande ni réseau, ni compte, ni application, seulement un écran que l’autre peut scanner. Traitez-les exactement comme des espèces : quiconque en voit, en copie ou en scanne une peut s’approprier le billet en y posant sa propre serrure, si bien qu’une capture d’écran dans un album partagé est un billet oublié sur une table. Marigold n’a pas d’application téléphone autonome, et c’est voulu. Le portefeuille complet tourne sur un ordinateur que vous contrôlez, et le téléphone en est soit la télécommande, soit une poche à billets.</p>
+
+<hr>
+
+<h2 id="observer"><span class="kicker">limites assumées</span>Ce qu’un observateur peut voir, et ce qu’il ne peut pas voir</h2>
+<p>Marigold n’est pas une cryptomonnaie anonyme, et ce document ne prétendra pas le contraire. Voici exactement ce que peut déduire quelqu’un qui observe le système :</p>
+<div class="cansee"><p><strong>Il peut voir :</strong> chaque billet, chaque valeur, chaque opération, l’offre totale et l’état courant complet du système. Tout est visible de tous. Rien n’est jamais chiffré.</p></div>
+<div class="cansee"><p><strong>Il peut voir :</strong> l’enchaînement des opérations — quel billet a donné quel nouveau billet, à quel moment les divisions et les fusions ont eu lieu, les rythmes dans le temps. Un analyste déterminé qui étudie les registres publics peut repérer des habitudes : des paiements rapprochés, des séquences « je divise puis je dépense », ou le rythme quotidien d’un commerçant qui reçoit des billets et les fusionne.</p></div>
+<div class="cansee"><p><strong>Il peut voir :</strong> qui a créé des billets et qui les a reconvertis en pièces ordinaires, s’il parvient à relier une adresse blockchain ordinaire à une identité réelle. Les points où Marigold rejoint le monde blockchain traditionnel sont entièrement visibles.</p></div>
+<div class="cannotsee"><p><strong>Il ne peut pas voir :</strong> la moindre identité attachée à un paiement à l’intérieur du système. Il n’y a rien à voir, parce que la donnée n’a jamais été enregistrée.</p></div>
+<p>Un billet se fond dans la masse de tous les billets de même valeur — un billet de 100 MAGLD ressemble à tous les autres billets de 100 MAGLD, mais pas au-delà de ce groupe. Les logiciels de portefeuille peuvent brouiller ces habitudes (varier légèrement le moment des opérations, les regrouper, alterner les coupures utilisées pour les frais), mais ce sont de bonnes pratiques, pas de la magie. Marigold ne promet rien de plus.</p>
+
+<hr>
+
+<h2 id="honest"><span class="kicker">l'arithmétique</span>Pourquoi c’est une monnaie honnête</h2>
+<p>Toutes les quelques secondes, chaque participant vérifie une règle unique :</p>
+<div class="rule">
+  <div class="kicker">la règle de conservation</div>
+  <p><strong>Tous les billets existants + toutes les pièces du côté traditionnel = total des pièces jamais minées.</strong></p>
+</div>
+<p>Si l’égalité ne tient pas, quelque chose ne va pas, et le réseau le voit immédiatement. L’offre est vérifiable à chaque instant — sans faire confiance à un auditeur, sans faire confiance à un système de preuves compliqué, mais avec le genre d’arithmétique que tout le monde sait faire.</p>
+<p>Aucune valeur n’est jamais créée ni détruite à l’intérieur du système. Payer des frais retire un billet de l’ensemble, mais sa valeur est créditée au mineur et peut être recréée en un nouveau billet à tout moment. La règle de conservation est absolue et universelle.</p>
+
+<hr>
+
+<h2 id="chain"><span class="kicker">la chaîne</span>Assez rapide pour ressembler à de l’argent liquide</h2>
+<p>La règle de règlement est simple : un billet est à vous quand votre changement de serrure est confirmé par le réseau. Autrement dit, <strong>le temps de confirmation est le temps de la remise en main propre.</strong> Sur Bitcoin, vous resteriez planté devant l’étal pendant dix minutes. Sur Ethereum, une douzaine de secondes. Sur Marigold, moins d’une seconde.</p>
+<p>Marigold tourne sur une blockchain à preuve de travail qui produit environ 10 blocs par seconde, d’où une confirmation en moins d’une seconde. La technologie sous-jacente a été construite par le projet Kaspa — une blockchain rapide, fiable et éprouvée. Marigold ajoute par-dessus le système de billets et son économie, en laissant la couche de base intacte, parce qu’elle fait son travail remarquablement bien.</p>
+<p><strong>Un mot sur l’énergie.</strong> Ce que Marigold a à dire sur l’énergie, ce n’est pas qu’il en consomme peu — une chaîne à preuve de travail attire autant de minage que ses récompenses le justifient, et un Marigold à succès ne fera pas exception. C’est qu’aucun de ces watts ne sert à vous faire attendre. Une blockchain classique ne peut accepter qu’un bloc par tour ; les blocs minés en parallèle sont jetés, si bien que le réseau ne reste sûr qu’en restant lent. La chaîne sur laquelle tourne Marigold garde tous les blocs — ceux qui sont trouvés au même instant sont tissés ensemble dans le registre, et comptent tous — et c’est ainsi que le même budget de sécurité donne dix blocs par seconde et un règlement en moins d’une seconde, au lieu d’une file d’attente de dix minutes. Rapportée au paiement, la différence d’efficacité est énorme. Au total, c’est la même arithmétique honnête que partout ailleurs ici : de l’énergie dépensée à proportion de la valeur protégée.</p>
+
+<hr>
+
+<h2 id="economics"><span class="kicker">économie</span>L’économie en un coup d’œil</h2>
+<ul class="facts">
+  <li><b>Offre :</b> 210 000 000 MAGLD, plafond absolu. Aucun pré-minage, aucun fonds pour les développeurs, aucune attribution d’aucune sorte.</li>
+  <li><b>Lancement :</b> lancement équitable dès le premier jour. Logiciel disponible pour tous à l’avance. Tout le monde part à égalité.</li>
+  <li><b>Émission :</b> douce et progressive — la récompense de minage est divisée par deux tous les trois ans, sans chute brutale. Environ 21 % est miné la première année, ~90 % au bout de dix ans.</li>
+  <li><b>Unité de base :</b> 1 MAGLD = 100 000 000 pétales.</li>
+  <li><strong>Plus petit billet :</strong> 0,01 MAGLD, et les frais sont un billet de cette taille. Si 1 MAGLD venait à valoir plus d’un dollar environ, une mise à niveau du réseau ajoute un billet de 0,001 (ou plus petit) et les frais deviennent ce nouveau plus petit billet ; tous les billets existants restent tels quels.</li>
+  <li><b>Coût d’un paiement :</b> 0,01 MAGLD — un centième de pièce — pour tout paiement courant, quel que soit le montant envoyé. Les frais sont un unique petit billet remis avec le paiement : payer un café ou payer une voiture coûte donc les mêmes frais. Seules les opérations inhabituellement lourdes, qui regroupent des dizaines de billets d’un coup, montent à deux ou trois centièmes.</li>
+  <li><b>Frais :</b> tous les frais vont aux mineurs. Rien n’est brûlé, rien n’est détourné. Une économie d’argent liquide — où chaque paiement est une transaction sur la chaîne — produit un revenu de frais régulier que les chaînes de réserve de valeur ne peuvent pas égaler.</li>
+</ul>
+
+<hr>
+
+<h2 id="security"><span class="kicker">les ancres</span>Une petite protection qui reste</h2>
+<p>Une nouvelle chaîne à preuve de travail dispose de peu de puissance de minage, et une faible puissance de minage attire les attaques. Marigold a une protection entièrement divulguée, appelée <strong>ancres de finalité</strong> : cinq garants publiquement identifiés co-signent périodiquement un bloc récent (il en faut au moins 3 sur 5), ce qui le rend permanent. Personne ne peut défaire un bloc ancré, quelle que soit la puissance de minage apportée.</p>
+<p>Les garants ne peuvent pas censurer de transactions, créer des pièces, déplacer les fonds de qui que ce soit, ni produire des blocs. Leur seul pouvoir est d’empêcher qu’une transaction déjà faite soit défaite. S’ils se taisent, la chaîne continue comme un réseau à preuve de travail ordinaire — un peu moins protégée, mais pleinement en marche.</p>
+<p>Les versions précédentes de ce document présentaient les ancres comme les petites roues d’un vélo d’enfant, à retirer une fois le réseau solide. Elles restent, et la raison est votre portefeuille. La plupart des portefeuilles n’ont pas de nœud à eux : votre portefeuille demande à un ordinateur public la dernière ancre, vérifie les signatures des garants, compare à ce bloc ancré les billets qu’on lui remet, y retrouve les vôtres sans dire à personne lesquels, et suit la chaîne à partir de là. L’ancre est la seule chose qui permette à votre portefeuille de contrôler ce que lui dit un ordinateur public. Sans elle, un portefeuille sans nœud devrait croire cet ordinateur sur parole pour tout.</p>
+<p>L’énoncé honnête est donc celui-ci : on fait confiance aux cinq garants pour ne pas signer de fausse ancre, aussi longtemps que Marigold existe. Trois d’entre eux ensemble le pourraient ; avec un ordinateur public complice, ils pourraient tromper un portefeuille sans nœud. Qui ne veut aucun garant dans la boucle peut faire tourner son propre nœud, qui vérifie lui-même chaque bloc. Les fondateurs choisissent les cinq premiers garants, pas les derniers : leur remplacement doit revenir à ceux qui détiennent des billets, et la façon dont un garant passe la main à un successeur se conçoit en ce moment.</p>
+<p>Sur le réseau de test public, la protection tourne : cinq clés de garants, une ancre toutes les trente secondes environ, chaque nœud qui l’applique, chaque portefeuille qui part de la dernière ancre. Les garants du réseau de test sont des clés jetables faites pour la répétition ; le vrai ensemble est choisi au lancement.</p>
+
+<hr>
+
+<h2 id="isandisnot"><span class="kicker">en une phrase</span>Ce que Marigold est — et ce qu’il n’est pas</h2>
+<p><strong>Marigold est</strong> de l’argent liquide numérique. Les billets sont des titres au porteur. Détenir la clé, c’est être propriétaire. Transmettre la clé, c’est régler. La chaîne dit tout de la valeur et rien des personnes — exactement comme un billet de banque.</p>
+<p><strong>Marigold n’est pas</strong> une cryptomonnaie anonyme. Rien n’est chiffré. Rien n’est caché. La distinction n’est pas un euphémisme : les cryptomonnaies anonymes dissimulent par la cryptographie des données enregistrées, tandis que Marigold n’enregistre aucune donnée à dissimuler. Ce qu’il partage avec l’argent liquide est précis et honnêtement délimité — le système dit tout de la <em>valeur</em>, par construction, et rien des <em>personnes</em>, par construction.</p>
+<p><strong>Marigold est</strong> cinq opérations, une règle de conservation, un état visible de tous, des signatures numériques ordinaires, une offre fixe que tout le monde vérifie à chaque instant, sur un réseau assez rapide pour que remettre un billet Marigold donne la même sensation que remettre un billet de banque.</p>
+<p>Tout ce qu’il fait peut être vérifié par ceux à qui il est destiné.</p>
+
+<div class="actions" style="margin-top:2.5rem">
+  <a class="btn gold" href="/litepaper/marigold-litepaper.pdf" download>Télécharger le PDF (en anglais)</a>
+</div>
+
+</article>
+
+</main>
+
+<footer>
+  <div class="foot-text" data-lang="fr" lang="fr">
+    <a href="https://marigold.cash/">marigold.cash</a> &middot; <a href="https://marigoldcash.t.me">marigoldcash.t.me</a><br>
+    Pas de vente de jetons. Pas de prévente. Il n'y a encore rien à acheter.<br>
+    Quand il y aura quelque chose de réel, ce sera ici.
+  </div>
+
+<!-- chrome:footer -->
+<footer class="site-foot inband">
+  <div class="inner">
+    <ul class="links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/litepaper/">Litepaper</a></li>
+      <li><a href="/whitepaper/">Whitepaper</a></li>
+      <li><a href="/faq/">Questions</a></li>
+      <li><a href="/companies/">Companies</a></li>
+      <li><a href="/about/">About</a></li>
+    </ul>
+    <ul class="links">
+      <li><a href="https://github.com/marigoldcash">GitHub</a></li>
+      <li><a href="https://x.com/marigoldcash">X</a></li>
+      <li><a href="https://www.youtube.com/@marigoldcash">YouTube</a></li>
+      <li><a href="https://marigoldcash.t.me">Telegram</a></li>
+    </ul>
+  </div>
+</footer>
+<a class="to-top" href="#top" id="toTop" aria-label="Back to the top" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</a>
+<script>
+  (function () {
+    var b = document.getElementById("toTop"); if (!b) return;
+    var show = function () { b.hidden = (window.scrollY || document.documentElement.scrollTop) < 600; };
+    window.addEventListener("scroll", show, { passive: true }); show();
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
+      var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+    });
+  })();
+</script>
+<!-- /chrome:footer -->
+</footer>
+
+
+</body>
+</html>

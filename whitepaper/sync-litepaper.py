@@ -32,9 +32,12 @@ different things — is caught either way.
 
 HOW THE OTHER LANGUAGES ARE BUILT
 ---------------------------------
-There is exactly one piece of designed markup, the English one, and every
-translation is stamped out of it: the English <article> is cloned and its
-prose replaced block for block with the translation's. A translation must
+Each language is a page of its own at its own address — litepaper-web.es.html
+becomes marigold.cash/es/litepaper/ — so a search engine can find it and a
+link shared in a chat previews in that language. There is exactly one piece
+of designed markup, the English page, and every translation is stamped out of
+it: the page is copied and its prose replaced block for block with the
+translation's. A translation must
 therefore have the *same shape* as the master — same number of headings,
 paragraphs and list items, in the same order. That is checked here, and a
 language that fails is reported and left out of the page rather than written
@@ -83,9 +86,6 @@ PRINT_OMITS = {"What Marigold Is — and Is Not"}
 # rewriter puts the typography back so a fix never downgrades the page.
 TYPOGRAPHY = {"’": "'", "‘": "'", "“": '"', "”": '"', " ": " ", "‑": "-"}
 
-# A section of the page that carries one language, and the marker pair the
-# generated copies of it are written between.
-REGIONS = ("head", "main", "foot")
 
 
 def normalise(s: str) -> str:
@@ -191,26 +191,40 @@ def heading_matches(md_key: str, html_key: str) -> bool:
 # the page's regions
 # --------------------------------------------------------------------------
 
-def markers(text: str, region: str) -> tuple[int, int]:
-    """Where a region's generated translations begin and end."""
-    open_, close = f"<!-- translations:{region} -->", f"<!-- /translations:{region} -->"
-    a, b = text.find(open_), text.find(close)
-    if a < 0 or b < 0:
-        sys.exit(f"{WEB.name}: the {region} region's translation markers are missing")
-    return a + len(open_), b
-
-
 def english_span(text: str, region: str) -> tuple[int, int]:
-    """Where the hand-designed English copy of a region lives."""
-    opener = {
-        "head": '<div class="head-text" data-lang="en"',
-        "main": "<article data-lang=\"en\"",
-        "foot": '<div class="foot-text" data-lang="en"',
+    """Where the English copy of a region lives: the title block on the note,
+    the article, and the footer lines. Found by their own tags, so nothing in
+    the page has to carry markers for the sync (the site's chrome tool rewrites
+    the note around the title block and would drop them)."""
+    opener, closer = {
+        "head": ('<div class="head-text" data-lang="en"', "</div>"),
+        "main": ('<article data-lang="en"', "</article>"),
+        "foot": ('<div class="foot-text" data-lang="en"', "</div>"),
     }[region]
     start = text.find(opener)
     if start < 0:
         sys.exit(f"{WEB.name}: the English {region} section is missing")
-    return start, markers(text, region)[0] - len(f"<!-- translations:{region} -->")
+    return start, text.index(closer, start) + len(closer)
+
+
+def lang_file(lang: str) -> Path:
+    """Each language is its own page: litepaper-web.es.html becomes
+    marigold.cash/es/litepaper/, and so on. English is litepaper-web.html."""
+    return WEB if lang == "en" else HERE / f"litepaper-web.{lang}.html"
+
+
+def set_meta(text: str, lang: str, c, en) -> str:
+    """The page title and what a search engine or a chat's link preview shows."""
+    esc = lambda v: html.escape(v, quote=True)  # noqa: E731
+    text = re.sub(r"<title>.*?</title>", "<title>" + html.escape(c["title"], quote=False) + "</title>", text, count=1, flags=re.S)
+    for attr, name, key in (("name", "description", "description"), ("property", "og:title", "og_title"),
+                            ("property", "og:description", "og_description")):
+        value = c.get(key) or en.get(key)
+        if value:
+            text = re.sub(rf'(<meta {attr}="{re.escape(name)}" content=")[^"]*(")', lambda m: m.group(1) + esc(value) + m.group(2), text, count=1)
+    url = "https://marigold.cash/litepaper/" if lang == "en" else f"https://marigold.cash/{lang}/litepaper/"
+    text = re.sub(r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + url + m.group(2), text, count=1)
+    return re.sub(r'<html lang="[^"]*"', f'<html lang="{html_lang(lang)}"', text, count=1)
 
 
 def html_lang(lang: str) -> str:
@@ -295,8 +309,10 @@ def sync_web(md, chrome, write: bool) -> int:
 
 
 def apply_chrome(text: str, chrome) -> tuple[str, int]:
-    """Headline, strapline, buttons, footer, title and the data the page's own
-    script reads — all from chrome.json, English included."""
+    """Headline, strapline, edition line, footer lines, kickers, the PDF button
+    and the page's title and link-preview text — all from chrome.json,
+    English included. The top bar and the note around the headline are the
+    site's, stamped there by tools/chrome.py."""
     en = chrome["en"]
     before = text
 
@@ -306,38 +322,22 @@ def apply_chrome(text: str, chrome) -> tuple[str, int]:
     foot_start, foot_end = english_span(text, "foot")
     text = text[:foot_start] + foot_html("en", en) + text[foot_end:]
 
-    text = re.sub(r"<title>.*?</title>", "<title>" + html.escape(en["title"], quote=False) + "</title>", text, count=1, flags=re.S)
+    text = set_meta(text, "en", en, en)
 
     body_start, body_end = english_span(text, "main")
     region = apply_kickers(text[body_start:body_end], en, en)
-    region = re.sub(
-        r'(<a class="btn gold" href="marigold-litepaper\.pdf" download>).*?(</a>)',
-        lambda m: m.group(1) + html.escape(en["pdf_end"], quote=False) + m.group(2),
-        region, flags=re.S,
-    )
+    region = pdf_button(region, en)
     text = text[:body_start] + region + text[body_end:]
 
-    data = {k: {"title": v["title"], "theme_label": v["theme_label"], "lang_label": v["lang_label"]}
-            for k, v in chrome.items() if not k.startswith("_")}
-    text = re.sub(
-        r'(<script id="chrome-data" type="application/json">).*?(</script>)',
-        lambda m: m.group(1) + json.dumps(data, ensure_ascii=False) + m.group(2),
-        text, count=1, flags=re.S,
-    )
-
-    text = re.sub(r'<span class="sr" id="themeLabel">.*?</span>',
-                  '<span class="sr" id="themeLabel">' + html.escape(en["theme_label"], quote=False) + "</span>", text, count=1, flags=re.S)
-    text = re.sub(r'<span class="sr" id="langLabel">.*?</span>',
-                  '<span class="sr" id="langLabel">' + html.escape(en["lang_label"], quote=False) + "</span>", text, count=1, flags=re.S)
-
-    options = "\n".join(
-        f'      <option value="{code}">{html.escape(c["name"], quote=False)}</option>'
-        for code, c in chrome.items() if not code.startswith("_")
-    )
-    text = re.sub(r'(<select id="langSel" aria-labelledby="langLabel">).*?(\n    </select>)',
-                  lambda m: m.group(1) + "\n" + options + m.group(2), text, count=1, flags=re.S)
-
     return text, 0 if text == before else 1
+
+
+def pdf_button(region: str, c) -> str:
+    return re.sub(
+        r'(<a class="btn gold" href="(?:/litepaper/)?marigold-litepaper\.pdf" download>).*?(</a>)',
+        lambda m: m.group(1) + html.escape(c["pdf_end"], quote=False) + m.group(2),
+        region, flags=re.S,
+    )
 
 
 def apply_kickers(region: str, chrome_lang, english) -> str:
@@ -368,7 +368,7 @@ def head_html(lang: str, c) -> str:
         f'    <h1>{html.escape(c["h1"], quote=False)}</h1>\n'
         f'    <p class="tag">{html.escape(c["tag"], quote=False)}</p>\n'
         + (f'    <p class="tag edition">{html.escape(c["edition"], quote=False)}</p>\n' if c.get("edition") else "")
-        + f'  </div>\n'
+        + f'  </div>'
     )
 
 
@@ -378,7 +378,7 @@ def foot_html(lang: str, c) -> str:
         f'    <a href="https://marigold.cash/">marigold.cash</a> &middot; <a href="https://marigoldcash.t.me">marigoldcash.t.me</a><br>\n'
         f'    {html.escape(c["footer1"], quote=False)}<br>\n'
         f'    {html.escape(c["footer2"], quote=False)}\n'
-        f'  </div>\n'
+        f'  </div>'
     )
 
 
@@ -414,15 +414,11 @@ def translate_region(region: str, lang: str, blocks, english_blocks) -> str:
 
 
 def build_translations(md, chrome, write: bool) -> int:
-    text = WEB.read_text()
+    """Stamp each language out of the English page into a file of its own."""
+    english = WEB.read_text()
     langs = [c for c in chrome if not c.startswith("_") and c != "en"]
 
-    body_start, body_end = english_span(text, "main")
-    english_article = text[body_start:body_end].rstrip() + "\n"
-
-    built, problems = [], 0
-    heads, mains, foots = [], [], []
-
+    built, stale, problems = [], [], 0
     for lang in langs:
         path = TRANSLATIONS / f"marigold-litepaper.{lang}.md"
         if not path.exists():
@@ -433,42 +429,41 @@ def build_translations(md, chrome, write: bool) -> int:
         if len(blocks) != len(md) or [k for k, _ in blocks] != [k for k, _ in md]:
             print(f"  SHAPE     {lang}: {len(blocks)} blocks against the master's {len(md)}"
                   f"{' (kinds differ too)' if [k for k, _ in blocks] != [k for k, _ in md][:len(blocks)] else ''}"
-                  " — left out of the page until it matches")
+                  " — not written until it matches")
             problems += 1
             continue
 
         c = chrome[lang]
+        page = english
+        hs, he = english_span(page, "head")
+        page = page[:hs] + head_html(lang, c) + page[he:]
+
+        ms, me = english_span(page, "main")
         # Kickers first, while the headings under them are still the English
         # ones this language's kickers are keyed by; the prose swap that
         # follows leaves the kicker spans alone.
-        article = apply_kickers(english_article, c, chrome["en"])
+        article = apply_kickers(page[ms:me], c, chrome["en"])
         article = translate_region(article, lang, blocks, md)
         article = article.replace('<article data-lang="en">', f'<article data-lang="{lang}" lang="{html_lang(lang)}">', 1)
-        # Ids are per language or the document has eight elements called
-        # "problem"; a deep link keeps working, in the language it was made in.
-        article = re.sub(r'(<h2 id=")([a-z]+)(")', rf'\g<1>\g<2>-{lang}\g<3>', article)
-        article = re.sub(
-            r'(<a class="btn gold" href="marigold-litepaper\.pdf" download>).*?(</a>)',
-            lambda m: m.group(1) + html.escape(c["pdf_end"], quote=False) + m.group(2),
-            article, flags=re.S,
-        )
+        article = pdf_button(article, c)
+        page = page[:ms] + article + page[me:]
 
-        heads.append(head_html(lang, c))
-        mains.append(article)
-        foots.append(foot_html(lang, c))
+        fs, fe = english_span(page, "foot")
+        page = page[:fs] + foot_html(lang, c) + page[fe:]
+
+        page = set_meta(page, lang, c, chrome["en"])
+
+        out = lang_file(lang)
+        if not out.exists() or out.read_text() != page:
+            stale.append(lang)
+            if write:
+                out.write_text(page)
         built.append(lang)
 
-    for region, parts in zip(REGIONS, (heads, mains, foots)):
-        start, end = markers(text, region)
-        joined = ("\n" + "".join(parts)) if parts else "\n"
-        text = text[:start] + joined + text[end:]
-
-    if write:
-        WEB.write_text(text)
-
-    print(f"\n{WEB.name} (translations): {len(built)} language(s) stamped from the English markup"
-          + (f" — {', '.join(built)}" if built else ""))
-    return problems
+    verb = "written" if write else "out of date"
+    print(f"\nlitepaper-web.<lang>.html: {len(built)} language(s) stamped from the English page"
+          + (f" — {len(stale)} {verb}: {', '.join(stale)}" if stale else ", all current"))
+    return problems + (0 if write else len(stale))
 
 
 # --------------------------------------------------------------------------
