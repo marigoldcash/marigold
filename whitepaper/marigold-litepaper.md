@@ -117,7 +117,7 @@ Everything you can do at your own keyboard, you can do from your phone, in a Tel
 
 Your wallet runs at home, on whatever stays switched on: a laptop in a drawer, a small computer beside the router. It keeps itself in step with the chain, it holds your notes, and it answers your messages. The phone in your pocket holds no keys and stores no notes. It talks to nothing but Telegram. Lose it, and you have lost a remote control.
 
-The bot is yours, not ours. You make it in Telegram in about two minutes, hand your wallet the token, and pair the two with a code. From then on your wallet answers that one Telegram account and ignores every other. There is no Marigold server in the middle, no account with us, no fleet of machines we run for your phone to depend on. Your wallet calls out to Telegram; nothing calls in, and there is nothing to open on your router.
+The bot is yours, not ours. You make it in Telegram in under ten minutes, hand your wallet the token, and pair the two with a code. From then on your wallet answers that one Telegram account and ignores every other. There is no Marigold server in the middle, no account with us, no fleet of machines we run for your phone to depend on. Your wallet calls out to Telegram; nothing calls in, and there is nothing to open on your router.
 
 Spending is guarded the way a bank card is: a PIN before anything that moves money, a lockout after three wrong tries that only the machine at home can clear, and a daily limit you set yourself. That Telegram account can now move money, so it needs two-factor authentication — the bot tells you so the first time you speak to it.
 

@@ -117,7 +117,7 @@ Tudo o que você faz no seu próprio teclado, você faz pelo celular, numa conve
 
 A sua carteira roda em casa, no que quer que fique ligado: um notebook numa gaveta, um computadorzinho ao lado do roteador. Ela se mantém em dia com o blockchain, guarda as suas cédulas e responde às suas mensagens. O celular no seu bolso não guarda chave nenhuma nem cédula nenhuma. Ele só conversa com o Telegram. Se você perder o celular, perdeu um controle remoto.
 
-O bot é seu, não nosso. Você o cria no Telegram em uns dois minutos, entrega o token à sua carteira e pareia os dois com um código. Daí em diante a sua carteira responde àquela única conta do Telegram e ignora todas as outras. Não existe servidor Marigold no meio, não existe conta conosco, não existe um monte de máquinas nossas de que o seu celular dependa. A sua carteira liga para o Telegram; ninguém liga para ela, e não há nada para abrir no seu roteador.
+O bot é seu, não nosso. Você o cria no Telegram em menos de dez minutos, entrega o token à sua carteira e pareia os dois com um código. Daí em diante a sua carteira responde àquela única conta do Telegram e ignora todas as outras. Não existe servidor Marigold no meio, não existe conta conosco, não existe um monte de máquinas nossas de que o seu celular dependa. A sua carteira liga para o Telegram; ninguém liga para ela, e não há nada para abrir no seu roteador.
 
 Gastar é protegido do mesmo jeito que um cartão de banco: um PIN antes de qualquer coisa que mexa com dinheiro, um bloqueio depois de três tentativas erradas que só a máquina de casa consegue liberar, e um limite diário que você mesmo define. Aquela conta do Telegram agora move dinheiro, então precisa de verificação em duas etapas — o bot avisa isso na primeira vez que você fala com ele.
 
