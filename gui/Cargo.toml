@@ -8,7 +8,7 @@
 # those is withdrawn from the registry.
 [package]
 name = "marigold-gui"
-version = "2.90.356"
+version = "2.90.357"
 edition = "2024"
 rust-version = "1.91.0"
 license = "ISC"
