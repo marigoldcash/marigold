@@ -96,14 +96,14 @@
   <button class="tgl" id="themeBtn" type="button" aria-pressed="false">
     <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
     <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/></svg>
-    <span class="sr" id="themeLabel">Switch between day and night</span>
+    <span class="sr" id="themeLabel" data-i18n-chrome="theme_label">Switch between day and night</span>
   </button>
   <div class="grow"></div>
-  <label class="langpick" hidden>
+  <label class="langpick">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
-    <span class="sr" id="langLabel">Language</span>
-    <select id="langSel" aria-labelledby="langLabel">
-      <option value="en">English</option>
+    <span class="sr" id="langLabel" data-i18n-chrome="lang_label">Language</span>
+    <select id="langSel" data-mode="inline" aria-labelledby="langLabel">
+      <option value="en" selected>English</option>
       <option value="es">Español</option>
       <option value="de">Deutsch</option>
       <option value="fr">Français</option>
@@ -128,26 +128,26 @@
 
       <p class="wordmark"><a href="https://marigold.cash/">Marigold</a></p>
 
-      <h1 class="title">The faucet</h1>
+      <h1 class="title" data-i18n-chrome="faucet_title">The faucet</h1>
 
-      <p class="tag">three real notes an hour, for the testnet</p>
+      <p class="tag" data-i18n-chrome="faucet_tag">three real notes an hour, for the testnet</p>
 
       <div class="divider" aria-hidden="true"></div>
 
-      <p class="status">Testnet faucet · 11.10 MAGLD a claim</p>
+      <p class="status" data-i18n-chrome="faucet_status">Testnet faucet · 11.10 MAGLD a claim</p>
 
       <nav class="ways" aria-label="Pages">
-        <a href="https://marigold.cash/">Home</a>
-        <a href="https://marigold.cash/litepaper/">Litepaper</a>
-        <a href="https://marigold.cash/whitepaper/">Whitepaper</a>
-        <a href="https://marigold.cash/faq/">Questions</a>
-        <a href="https://marigold.cash/companies/">Companies</a>
-        <a href="https://marigold.cash/about/">About</a>
+        <a href="https://marigold.cash/" data-i18n-chrome="tab_home">Home</a>
+        <a href="https://marigold.cash/litepaper/" data-i18n-chrome="tab_litepaper">Litepaper</a>
+        <a href="https://marigold.cash/whitepaper/" data-i18n-chrome="tab_whitepaper">Whitepaper</a>
+        <a href="https://marigold.cash/faq/" data-i18n-chrome="tab_faq">Questions</a>
+        <a href="https://marigold.cash/companies/" data-i18n-chrome="tab_companies">Companies</a>
+        <a href="https://marigold.cash/about/" data-i18n-chrome="tab_about">About</a>
       </nav>
     </div>
 
     <div class="serial-row" aria-hidden="true">
-      <span>Nº 000007 — specimen</span>
+      <span>Nº 000007 — <span data-i18n-chrome="specimen">specimen</span></span>
       <span>marigold.cash</span>
     </div>
 
@@ -169,38 +169,50 @@
       try { localStorage.setItem("marigold-theme", next); } catch (e) {}
       apply();
     });
+    var sel = document.getElementById("langSel");
+    if (!sel || sel.parentNode.hidden) return;
+    var inline = sel.getAttribute("data-mode") === "inline";
+    var m = location.pathname.match(new RegExp("^\\/(es|de|fr|it|pt|ru|zh)(\\/.*)$"));
+    var rest = m ? m[2] : location.pathname;
+    if (inline) { var h = (root.getAttribute("lang") || "en").split("-")[0]; if (h) sel.value = h; }
+    sel.addEventListener("change", function () {
+      var l = sel.value;
+      try { localStorage.setItem("marigold-lang", l); } catch (e) {}
+      if (inline) { var u = new URL(location.href); u.searchParams.set("lang", l); location.href = u.href; return; }
+      location.href = (l === "en" ? "" : "/" + l) + rest + location.hash;
+    });
   })();
 </script>
 <!-- /chrome:header -->
 
 <main class="page">
 
-  <p class="lede"><strong>This faucet hands out real Marigold bearer notes</strong>, digital cash and not an account credit. One claim gives you three notes, 10, 1 and 0.1&nbsp;MAGLD, 11.10 in all. Testnet money: worthless by design, real in every other way.</p>
+  <p class="lede" data-i18n="6"><strong>This faucet hands out real Marigold bearer notes</strong>, digital cash and not an account credit. One claim gives you three notes, 10, 1 and 0.1&nbsp;MAGLD, 11.10 in all. Testnet money: worthless by design, real in every other way.</p>
 
   <div class="claim">
-    <button class="btn" id="claim" type="button">Claim a note bundle</button>
+    <button class="btn" id="claim" type="button" data-i18n="7">Claim a note bundle</button>
     <p class="status" id="status"></p>
     <div class="error" id="error"></div>
   </div>
 
-  <div class="warn" id="warn"><strong>These are bearer notes.</strong> Whoever holds these codes owns the money. Import them into your wallet now, then treat this page as spent paper.</div>
+  <div class="warn" id="warn" data-i18n="8"><strong>These are bearer notes.</strong> Whoever holds these codes owns the money. Import them into your wallet now, then treat this page as spent paper.</div>
   <div class="notes" id="notes"></div>
 
   <section id="how">
-    <p class="kicker">Then</p>
-    <h2>Put them in your wallet</h2>
+    <p class="kicker" data-i18n="9">Then</p>
+    <h2 data-i18n="10">Put them in your wallet</h2>
     <div class="steps">
       <div class="step">
-        <h3>Open the wallet</h3>
-        <p>Open your Marigold wallet on the testnet. New here? <a href="https://marigold.cash/#start">The three steps on marigold.cash</a> get you from nothing to a wallet in a few minutes.</p>
+        <h3 data-i18n="11">Open the wallet</h3>
+        <p data-i18n="12">Open your Marigold wallet on the testnet. New here? <a href="https://marigold.cash/#start">The three steps on marigold.cash</a> get you from nothing to a wallet in a few minutes.</p>
       </div>
       <div class="step">
-        <h3>Take each note, big one first</h3>
-        <p>In the desktop app, open the <em>Pay</em> tab, paste a code under "A code you were given" and press <em>Take it</em>. In the terminal wallet, <code>receive &lt;code&gt;</code> does the same. Go top to bottom: the 10 first, then the 1, then the 0.1.</p>
+        <h3 data-i18n="13">Take each note, big one first</h3>
+        <p data-i18n="14">In the desktop app, open the <em>Pay</em> tab, paste a code under "A code you were given" and press <em>Take it</em>. In the terminal wallet, <code>receive &lt;code&gt;</code> does the same. Go top to bottom: the 10 first, then the 1, then the 0.1.</p>
       </div>
       <div class="step">
-        <h3>It is yours from that moment</h3>
-        <p>Your wallet checks each note on the chain and at once turns its lock, so the code on this page can never be used again. Into a brand-new wallet, the first turn pays its fee out of the big note itself, so you receive the value as a spread of smaller notes, which is what you want for paying and being paid.</p>
+        <h3 data-i18n="15">It is yours from that moment</h3>
+        <p data-i18n="16">Your wallet checks each note on the chain and at once turns its lock, so the code on this page can never be used again. Into a brand-new wallet, the first turn pays its fee out of the big note itself, so you receive the value as a spread of smaller notes, which is what you want for paying and being paid.</p>
       </div>
     </div>
   </section>
@@ -212,17 +224,17 @@
   <div class="inner">
     <p class="lead">
       <a href="https://marigold.cash/">marigold.cash</a> &middot; <a href="https://marigoldcash.t.me">marigoldcash.t.me</a><br>
-      No token sale. No presale. Nothing to buy yet.<br>
-      When there is something real, it will be here.
+      <span data-i18n-chrome="footer1">No token sale. No presale. Nothing to buy yet.</span><br>
+      <span data-i18n-chrome="footer2">When there is something real, it will be here.</span>
     </p>
     <hr>
     <ul class="links">
-      <li><a href="https://marigold.cash/">Home</a></li>
-      <li><a href="https://marigold.cash/litepaper/">Litepaper</a></li>
-      <li><a href="https://marigold.cash/whitepaper/">Whitepaper</a></li>
-      <li><a href="https://marigold.cash/faq/">Questions</a></li>
-      <li><a href="https://marigold.cash/companies/">Companies</a></li>
-      <li><a href="https://marigold.cash/about/">About</a></li>
+      <li><a href="https://marigold.cash/" data-i18n-chrome="tab_home">Home</a></li>
+      <li><a href="https://marigold.cash/litepaper/" data-i18n-chrome="tab_litepaper">Litepaper</a></li>
+      <li><a href="https://marigold.cash/whitepaper/" data-i18n-chrome="tab_whitepaper">Whitepaper</a></li>
+      <li><a href="https://marigold.cash/faq/" data-i18n-chrome="tab_faq">Questions</a></li>
+      <li><a href="https://marigold.cash/companies/" data-i18n-chrome="tab_companies">Companies</a></li>
+      <li><a href="https://marigold.cash/about/" data-i18n-chrome="tab_about">About</a></li>
     </ul>
     <ul class="links">
       <li><a href="https://github.com/marigoldcash">GitHub</a></li>
@@ -249,7 +261,57 @@
 </script>
 <!-- /chrome:footer -->
 
+<script type="application/json" id="page-strings">{"copy_code": "Copy code", "copied": "Copied ✓", "selected": "Selected — press Ctrl+C", "minting": "Minting…", "a_note_of": "a note of", "claimed": "Claimed — import your notes", "claim": "Claim a note bundle", "status": "{ready} bundles ready · {served} claims served since restart", "err_daily_limit": "The faucet reached its daily limit — try again tomorrow.", "err_cooldown": "Easy there — one claim per hour per address. Try again in {minutes} minutes.", "err_empty": "The faucet is out of ready notes right now — more are being minted, try again in a minute.", "err_internal": "Internal faucet error — please report this."}</script>
+<!-- i18n:inline -->
+<script type="application/json" id="i18n-table">{"es": {"title": "Marigold — el grifo de la red de pruebas", "6": "<strong>Este grifo reparte billetes al portador de Marigold de verdad</strong>: efectivo digital, no un saldo en una cuenta. Una petición te da tres billetes, de 10, 1 y 0,1&nbsp;MAGLD, 11,10 en total. Dinero de la red de pruebas: sin valor a propósito, real en todo lo demás.", "7": "Pedir un lote de billetes", "8": "<strong>Son billetes al portador.</strong> Quien tenga estos códigos es el dueño del dinero. Impórtalos a tu monedero ahora y, a partir de ahí, trata esta página como papel ya gastado.", "9": "Después", "10": "Ponlos en tu monedero", "11": "Abre el monedero", "12": "Abre tu monedero Marigold en la red de pruebas. ¿Primera vez aquí? <a href=\"https://marigold.cash/#start\">Los tres pasos de marigold.cash</a> te llevan de cero a un monedero en pocos minutos.", "13": "Toma cada billete, el grande primero", "14": "En la aplicación de escritorio, abre la pestaña <em>Pay</em> (pagar), pega un código en «A code you were given» (un código que te dieron) y pulsa <em>Take it</em> (tomar). En el monedero de terminal, <code>receive &lt;code&gt;</code> hace lo mismo. Ve de arriba abajo: primero el de 10, luego el de 1 y después el de 0,1.", "15": "Es tuyo desde ese momento", "16": "Tu monedero comprueba cada billete en la cadena y enseguida le cambia la cerradura, así que el código de esta página ya no se podrá volver a usar. En un monedero recién creado, el primer cambio paga su comisión con el propio billete grande, así que recibes el valor repartido en billetes más pequeños, que es justo lo que quieres para pagar y que te paguen.", "s:copy_code": "Copiar código", "s:copied": "Copiado ✓", "s:selected": "Seleccionado: pulsa Ctrl+C", "s:minting": "Acuñando…", "s:a_note_of": "un billete de", "s:claimed": "Hecho: importa tus billetes", "s:claim": "Pedir un lote de billetes", "s:status": "{ready} lotes listos · {served} peticiones atendidas desde el reinicio", "s:err_daily_limit": "El grifo llegó a su límite diario: vuelve a intentarlo mañana.", "s:err_cooldown": "Con calma: una petición por hora y por dirección. Vuelve a intentarlo dentro de {minutes} minutos.", "s:err_empty": "Ahora mismo al grifo no le quedan billetes listos: se están acuñando más, vuelve a intentarlo en un minuto.", "s:err_internal": "Error interno del grifo: por favor, avísanos.", "c:tab_take": "Toma un billete", "c:tab_home": "Inicio", "c:tab_litepaper": "Litepaper", "c:tab_whitepaper": "Whitepaper (en inglés)", "c:tab_faq": "Preguntas", "c:tab_companies": "Empresas", "c:tab_about": "Quiénes somos", "c:pages_label": "Páginas", "c:note_label": "Billete de muestra de Marigold", "c:flower_alt": "Flor de Marigold", "c:specimen": "muestra", "c:to_top": "Volver arriba", "c:theme_label": "Cambiar entre día y noche", "c:lang_label": "Idioma", "c:footer1": "Sin venta de tokens. Sin preventa. Todavía no hay nada que comprar.", "c:footer2": "Cuando haya algo real, estará aquí.", "c:home_tagline": "Efectivo digital en billetes fijos de <strong>1, 10, 100</strong> y <strong>1.000</strong>.<br>Billetes que tienes, entregas y entiendes.", "c:home_status": "Red de pruebas pública · abierta", "c:litepaper_status": "Litepaper · ocho idiomas", "c:faq_title": "Preguntas", "c:faq_tag": "respuestas breves, que dicen las contrapartidas en lugar de disimularlas", "c:faq_status": "Preguntas · y respuestas claras", "c:companies_title": "Para empresas", "c:companies_tag": "demuestra que tus registros estaban ahí: un carril propio en la cadena", "c:companies_status": "Para empresas · anclaje", "c:about_title": "Quiénes somos", "c:about_tag": "quiénes somos, y la empresa que hay detrás de Marigold", "c:about_status": "Quiénes somos · marigold.cash", "c:faucet_title": "El grifo", "c:faucet_tag": "tres billetes reales por hora, para la red de pruebas", "c:faucet_status": "Grifo de la red de pruebas · 11,10 MAGLD por petición"}, "de": {"title": "Marigold — der Testnetz-Faucet", "6": "<strong>Dieser Faucet gibt echte Marigold-Scheine als Inhaberpapier aus</strong>, digitales Bargeld und keine Gutschrift auf einem Konto. Eine Abholung gibt dir drei Scheine, 10, 1 und 0,1&nbsp;MAGLD, zusammen 11,10. Testnetz-Geld: absichtlich wertlos, in jeder anderen Hinsicht echt.", "7": "Schein-Bündel abholen", "8": "<strong>Das sind Inhaberpapiere.</strong> Wer diese Codes hat, dem gehört das Geld. Importiere sie jetzt in deine Wallet und behandle diese Seite danach wie entwertetes Papier.", "9": "Danach", "10": "Leg sie in deine Wallet", "11": "Öffne die Wallet", "12": "Öffne deine Marigold-Wallet im Testnetz. Neu hier? <a href=\"https://marigold.cash/#start\">Die drei Schritte auf marigold.cash</a> bringen dich in wenigen Minuten von nichts zu einer Wallet.", "13": "Nimm jeden Schein, den großen zuerst", "14": "Öffne in der Desktop-App den Tab <em>Pay</em>, füge einen Code unter „A code you were given“ ein und drücke <em>Take it</em> (nehmen). In der Terminal-Wallet tut <code>receive &lt;code&gt;</code> dasselbe. Geh von oben nach unten: zuerst die 10, dann die 1, dann die 0,1.", "15": "Von diesem Moment an gehört er dir", "16": "Deine Wallet prüft jeden Schein auf der Chain und tauscht sofort sein Schloss aus, sodass der Code auf dieser Seite nie wieder benutzt werden kann. In einer ganz neuen Wallet bezahlt der erste Tausch seine Gebühr aus dem großen Schein selbst, also bekommst du den Wert als Reihe kleinerer Scheine — genau das, was du zum Bezahlen und Bezahltwerden willst.", "s:copy_code": "Code kopieren", "s:copied": "Kopiert ✓", "s:selected": "Markiert — drücke Strg+C", "s:minting": "Wird erzeugt…", "s:a_note_of": "ein Schein zu", "s:claimed": "Abgeholt — importiere deine Scheine", "s:claim": "Schein-Bündel abholen", "s:status": "{ready} Bündel bereit · {served} Abholungen seit dem Neustart", "s:err_daily_limit": "Der Faucet hat sein Tageslimit erreicht — versuch es morgen wieder.", "s:err_cooldown": "Langsam — eine Abholung pro Stunde und Adresse. Versuch es in {minutes} Minuten wieder.", "s:err_empty": "Dem Faucet sind gerade die fertigen Scheine ausgegangen — neue werden erzeugt, versuch es in einer Minute wieder.", "s:err_internal": "Interner Fehler im Faucet — bitte melde das.", "c:tab_take": "Nimm einen Schein", "c:tab_home": "Startseite", "c:tab_litepaper": "Litepaper", "c:tab_whitepaper": "Whitepaper (EN)", "c:tab_faq": "Fragen", "c:tab_companies": "Unternehmen", "c:tab_about": "Über uns", "c:pages_label": "Seiten", "c:note_label": "Marigold-Musterschein", "c:flower_alt": "Marigold-Blüte", "c:specimen": "Muster", "c:to_top": "Zurück nach oben", "c:theme_label": "Zwischen Tag und Nacht wechseln", "c:lang_label": "Sprache", "c:footer1": "Kein Token-Verkauf. Kein Vorverkauf. Es gibt noch nichts zu kaufen.", "c:footer2": "Wenn es etwas Echtes gibt, steht es hier.", "c:home_tagline": "Digitales Bargeld in festen Scheinen zu <strong>1, 10, 100</strong> und <strong>1.000</strong>.<br>Scheine, die du in der Hand hast, weitergibst und verstehst.", "c:home_status": "Öffentliches Testnetz · offen", "c:litepaper_status": "Litepaper · acht Sprachen", "c:faq_title": "Fragen", "c:faq_tag": "kurze Antworten, die Nachteile offen benannt statt geglättet", "c:faq_status": "Fragen · und klare Antworten", "c:companies_title": "Für Unternehmen", "c:companies_tag": "beweise, dass deine Unterlagen da waren: eine eigene Spur auf der Chain", "c:companies_status": "Für Unternehmen · Verankerung", "c:about_title": "Über uns", "c:about_tag": "wer wir sind, und das Unternehmen hinter Marigold", "c:about_status": "Über uns · marigold.cash", "c:faucet_title": "Der Faucet", "c:faucet_tag": "drei echte Scheine pro Stunde, für das Testnetz", "c:faucet_status": "Testnetz-Faucet · 11,10 MAGLD pro Abholung"}, "fr": {"title": "Marigold — le robinet du réseau de test", "6": "<strong>Ce robinet distribue de vrais billets au porteur Marigold</strong> : de l'argent liquide numérique, pas un crédit sur un compte. Une demande vous donne trois billets, de 10, 1 et 0,1&nbsp;MAGLD, 11,10 en tout. De l'argent de réseau de test : sans valeur, c'est voulu, mais vrai à tous les autres égards.", "7": "Demander un lot de billets", "8": "<strong>Ce sont des billets au porteur.</strong> Qui détient ces codes possède l'argent. Importez-les tout de suite dans votre portefeuille, puis considérez cette page comme du papier déjà dépensé.", "9": "Ensuite", "10": "Mettez-les dans votre portefeuille", "11": "Ouvrez le portefeuille", "12": "Ouvrez votre portefeuille Marigold sur le réseau de test. Nouveau venu ? <a href=\"https://marigold.cash/#start\">Les trois étapes sur marigold.cash</a> vous mènent de rien du tout à un portefeuille en quelques minutes.", "13": "Prenez chaque billet, le plus gros d'abord", "14": "Dans l'application de bureau, ouvrez l'onglet <em>Pay</em> (payer), collez un code sous « A code you were given » (un code qu'on vous a donné) et appuyez sur <em>Take it</em> (le prendre). Dans le portefeuille en ligne de commande, <code>receive &lt;code&gt;</code> fait la même chose. Allez de haut en bas : le 10 d'abord, puis le 1, puis le 0,1.", "15": "Il est à vous dès ce moment", "16": "Votre portefeuille vérifie chaque billet sur la chaîne et change aussitôt sa serrure, si bien que le code de cette page ne pourra plus jamais servir. Dans un portefeuille tout neuf, le premier changement de serrure paie ses frais sur le gros billet lui-même : vous recevez donc la valeur sous forme de plusieurs billets plus petits, et c'est justement ce qu'il vous faut pour payer et être payé.", "s:copy_code": "Copier le code", "s:copied": "Copié ✓", "s:selected": "Sélectionné — appuyez sur Ctrl+C", "s:minting": "Création des billets…", "s:a_note_of": "un billet de", "s:claimed": "C'est fait — importez vos billets", "s:claim": "Demander un lot de billets", "s:status": "{ready} lots prêts · {served} demandes servies depuis le redémarrage", "s:err_daily_limit": "Le robinet a atteint sa limite quotidienne — réessayez demain.", "s:err_cooldown": "Doucement — une demande par heure et par adresse. Réessayez dans {minutes} minutes.", "s:err_empty": "Le robinet n'a plus de billets prêts pour le moment — d'autres sont en cours de création, réessayez dans une minute.", "s:err_internal": "Erreur interne du robinet — merci de nous la signaler.", "c:tab_take": "Prendre un billet", "c:tab_home": "Accueil", "c:tab_litepaper": "Livre blanc abrégé", "c:tab_whitepaper": "Livre blanc (EN)", "c:tab_faq": "Questions", "c:tab_companies": "Entreprises", "c:tab_about": "À propos", "c:pages_label": "Pages", "c:note_label": "Billet spécimen Marigold", "c:flower_alt": "Fleur de Marigold", "c:specimen": "spécimen", "c:to_top": "Retour en haut", "c:theme_label": "Basculer entre jour et nuit", "c:lang_label": "Langue", "c:footer1": "Pas de vente de jetons. Pas de prévente. Il n'y a encore rien à acheter.", "c:footer2": "Quand il y aura quelque chose de réel, ce sera ici.", "c:home_tagline": "De l'argent liquide numérique en billets à valeur fixe de <strong>1, 10, 100</strong> et <strong>1 000</strong>.<br>Des billets que vous détenez, remettez et comprenez.", "c:home_status": "Réseau de test public · ouvert", "c:litepaper_status": "Livre blanc abrégé · huit langues", "c:faq_title": "Questions", "c:faq_tag": "des réponses courtes, qui énoncent les compromis au lieu de les gommer", "c:faq_status": "Questions · et réponses franches", "c:companies_title": "Pour les entreprises", "c:companies_tag": "prouvez que vos documents existaient : un couloir à vous sur la chaîne", "c:companies_status": "Pour les entreprises · ancrage", "c:about_title": "À propos", "c:about_tag": "qui nous sommes, et la société derrière Marigold", "c:about_status": "À propos · marigold.cash", "c:faucet_title": "Le robinet", "c:faucet_tag": "trois vrais billets par heure, pour le réseau de test", "c:faucet_status": "Robinet du réseau de test · 11,10 MAGLD par demande"}, "it": {"title": "Marigold — il faucet della rete di prova", "6": "<strong>Questo faucet distribuisce vere banconote al portatore Marigold</strong>: contante digitale, non un accredito su un conto. Un ritiro ti dà tre banconote, da 10, 1 e 0,1&nbsp;MAGLD, 11,10 in tutto. Denaro della rete di prova: senza valore per scelta, vero in tutto il resto.", "7": "Ritira un pacchetto di banconote", "8": "<strong>Queste sono banconote al portatore.</strong> Chi ha questi codici possiede il denaro. Importali subito nel tuo portafoglio, poi considera questa pagina carta straccia.", "9": "Poi", "10": "Mettile nel tuo portafoglio", "11": "Apri il portafoglio", "12": "Apri il tuo portafoglio Marigold sulla rete di prova. Sei nuovo? <a href=\"https://marigold.cash/#start\">I tre passi su marigold.cash</a> ti portano da zero a un portafoglio in pochi minuti.", "13": "Prendi ogni banconota, prima quella grande", "14": "Nell'app per computer apri la scheda <em>Pay</em>, incolla un codice sotto «A code you were given» (un codice che ti hanno dato) e premi <em>Take it</em> (prendila). Nel portafoglio da terminale, <code>receive &lt;code&gt;</code> fa la stessa cosa. Vai dall'alto in basso: prima il 10, poi l'1, poi lo 0,1.", "15": "Da quel momento è tua", "16": "Il tuo portafoglio controlla ogni banconota sulla catena e ne cambia subito la serratura, così il codice su questa pagina non potrà mai più essere usato. In un portafoglio nuovo di zecca, il primo cambio di serratura paga la commissione con la banconota grande stessa, così ricevi il valore distribuito in banconote più piccole, che è proprio quello che serve per pagare e farsi pagare.", "s:copy_code": "Copia il codice", "s:copied": "Copiato ✓", "s:selected": "Selezionato — premi Ctrl+C", "s:minting": "Conio in corso…", "s:a_note_of": "una banconota da", "s:claimed": "Ritirato — importa le tue banconote", "s:claim": "Ritira un pacchetto di banconote", "s:status": "{ready} pacchetti pronti · {served} ritiri dall'ultimo riavvio", "s:err_daily_limit": "Il faucet ha raggiunto il limite giornaliero — riprova domani.", "s:err_cooldown": "Calma — un ritiro all'ora per indirizzo. Riprova tra {minutes} minuti.", "s:err_empty": "Il faucet è rimasto senza banconote pronte — se ne stanno coniando altre, riprova tra un minuto.", "s:err_internal": "Errore interno del faucet — per favore segnalacelo.", "c:tab_take": "Prendi una banconota", "c:tab_home": "Home", "c:tab_litepaper": "Litepaper", "c:tab_whitepaper": "Whitepaper (EN)", "c:tab_faq": "Domande", "c:tab_companies": "Aziende", "c:tab_about": "Chi siamo", "c:pages_label": "Pagine", "c:note_label": "Banconota Marigold in facsimile", "c:flower_alt": "Fiore di tagete (marigold)", "c:specimen": "facsimile", "c:to_top": "Torna su", "c:theme_label": "Alterna giorno e notte", "c:lang_label": "Lingua", "c:footer1": "Nessuna vendita di token. Nessuna prevendita. Non c'è ancora nulla da comprare.", "c:footer2": "Quando ci sarà qualcosa di reale, sarà qui.", "c:home_tagline": "Contante digitale in banconote di taglio fisso da <strong>1, 10, 100</strong> e <strong>1.000</strong>.<br>Banconote che tieni, passi di mano e capisci.", "c:home_status": "Rete di prova pubblica · aperta", "c:litepaper_status": "Litepaper · otto lingue", "c:faq_title": "Domande", "c:faq_tag": "risposte brevi, con i compromessi detti chiaramente invece che smussati", "c:faq_status": "Domande · e risposte schiette", "c:companies_title": "Per le aziende", "c:companies_tag": "dimostra che i tuoi documenti c'erano: una corsia tutta tua sulla catena", "c:companies_status": "Per le aziende · ancoraggio", "c:about_title": "Chi siamo", "c:about_tag": "chi siamo, e la società dietro Marigold", "c:about_status": "Chi siamo · marigold.cash", "c:faucet_title": "Il faucet", "c:faucet_tag": "tre banconote vere all'ora, per la rete di prova", "c:faucet_status": "Faucet della rete di prova · 11,10 MAGLD a ritiro"}, "pt": {"title": "Marigold — o faucet da rede de testes", "6": "<strong>Este faucet distribui cédulas ao portador Marigold de verdade</strong>: dinheiro vivo digital, e não um crédito numa conta. Um pedido dá a você três cédulas, de 10, 1 e 0,1&nbsp;MAGLD, 11,10 ao todo. Dinheiro da rede de testes: sem valor, de propósito, mas de verdade em todo o resto.", "7": "Pegar um pacote de cédulas", "8": "<strong>Estas são cédulas ao portador.</strong> Quem tiver estes códigos é dono do dinheiro. Importe-as para a sua carteira agora e depois trate esta página como papel já gasto.", "9": "Depois", "10": "Coloque-as na sua carteira", "11": "Abra a carteira", "12": "Abra a sua carteira Marigold na rede de testes. Novo por aqui? <a href=\"https://marigold.cash/#start\">Os três passos em marigold.cash</a> levam você do zero a uma carteira em poucos minutos.", "13": "Pegue cada cédula, a maior primeiro", "14": "No aplicativo para computador, abra a aba <em>Pay</em> (pagar), cole um código em \"A code you were given\" e aperte <em>Take it</em> (pegar). Na carteira de terminal, <code>receive &lt;code&gt;</code> faz o mesmo. Vá de cima para baixo: primeiro a de 10, depois a de 1, depois a de 0,1.", "15": "Ela é sua a partir desse momento", "16": "A sua carteira confere cada cédula na cadeia e troca a fechadura dela na hora, então o código desta página nunca mais pode ser usado. Numa carteira novinha, a primeira troca paga a taxa com a própria cédula grande, então você recebe o valor espalhado em cédulas menores, que é o que você quer para pagar e receber.", "s:copy_code": "Copiar código", "s:copied": "Copiado ✓", "s:selected": "Selecionado — aperte Ctrl+C", "s:minting": "Criando cédulas…", "s:a_note_of": "uma cédula de", "s:claimed": "Pronto — importe as suas cédulas", "s:claim": "Pegar um pacote de cédulas", "s:status": "{ready} pacotes prontos · {served} pedidos atendidos desde o reinício", "s:err_daily_limit": "O faucet chegou ao limite do dia — tente de novo amanhã.", "s:err_cooldown": "Calma lá — um pedido por hora por endereço. Tente de novo em {minutes} minutos.", "s:err_empty": "O faucet está sem cédulas prontas agora — mais cédulas estão sendo criadas, tente de novo daqui a um minuto.", "s:err_internal": "Erro interno do faucet — por favor, avise a gente.", "c:tab_take": "Pegue uma cédula", "c:tab_home": "Início", "c:tab_litepaper": "Litepaper", "c:tab_whitepaper": "Whitepaper (em inglês)", "c:tab_faq": "Perguntas", "c:tab_companies": "Empresas", "c:tab_about": "Sobre", "c:pages_label": "Páginas", "c:note_label": "Cédula-espécime do Marigold", "c:flower_alt": "A flor do Marigold", "c:specimen": "espécime", "c:to_top": "Voltar ao topo", "c:theme_label": "Alternar entre dia e noite", "c:lang_label": "Idioma", "c:footer1": "Sem venda de tokens. Sem pré-venda. Ainda não há nada para comprar.", "c:footer2": "Quando houver algo real, estará aqui.", "c:home_tagline": "Dinheiro vivo digital em cédulas de valor fixo de <strong>1, 10, 100</strong> e <strong>1.000</strong>.<br>Cédulas que você guarda, entrega e entende.", "c:home_status": "Rede de testes pública · aberta", "c:litepaper_status": "Litepaper · oito idiomas", "c:faq_title": "Perguntas", "c:faq_tag": "respostas curtas, com os prós e contras ditos às claras, sem disfarce", "c:faq_status": "Perguntas · e respostas diretas", "c:companies_title": "Para empresas", "c:companies_tag": "prove que os seus registros estavam lá: uma faixa só sua na cadeia", "c:companies_status": "Para empresas · ancoragem", "c:about_title": "Sobre", "c:about_tag": "quem somos, e a empresa por trás do Marigold", "c:about_status": "Sobre · marigold.cash", "c:faucet_title": "O faucet", "c:faucet_tag": "três cédulas de verdade por hora, para a rede de testes", "c:faucet_status": "Faucet da rede de testes · 11,10 MAGLD por pedido"}, "ru": {"title": "Marigold — кран тестовой сети", "6": "<strong>Этот кран выдаёт настоящие купюры Marigold на предъявителя</strong> — цифровые наличные, а не зачисление на счёт. За один раз вы получаете три купюры: 10, 1 и 0,1&nbsp;MAGLD, всего 11,10. Деньги тестовой сети: намеренно ничего не стоят, но во всём остальном настоящие.", "7": "Получить набор купюр", "8": "<strong>Это купюры на предъявителя.</strong> Кто держит эти коды, тот и владеет деньгами. Сразу перенесите их в свой кошелёк, а эту страницу считайте пустой бумажкой: денег на ней уже нет.", "9": "Дальше", "10": "Положите их в кошелёк", "11": "Откройте кошелёк", "12": "Откройте кошелёк Marigold в тестовой сети. Вы здесь впервые? <a href=\"https://marigold.cash/#start\">Три шага на marigold.cash</a> за несколько минут проведут вас от нуля до кошелька.", "13": "Заберите каждую купюру, начиная с крупной", "14": "В приложении для компьютера откройте вкладку <em>Pay</em>, вставьте код в поле «A code you were given» и нажмите <em>Take it</em> (забрать). В кошельке для терминала то же делает <code>receive &lt;code&gt;</code>. Идите сверху вниз: сначала 10, потом 1, потом 0,1.", "15": "С этого момента она ваша", "16": "Кошелёк проверяет каждую купюру в блокчейне и сразу меняет её замок, так что код на этой странице больше никогда не сработает. В совершенно новом кошельке первая смена замка оплачивает комиссию из самой крупной купюры, поэтому сумму вы получите набором купюр помельче — а это как раз то, что нужно, чтобы платить и получать оплату.", "s:copy_code": "Скопировать код", "s:copied": "Скопировано ✓", "s:selected": "Выделено — нажмите Ctrl+C", "s:minting": "Выпускаем…", "s:a_note_of": "купюра в", "s:claimed": "Получено — перенесите купюры в кошелёк", "s:claim": "Получить набор купюр", "s:status": "Готово наборов: {ready} · выдано с перезапуска: {served}", "s:err_daily_limit": "Кран исчерпал дневной лимит — попробуйте завтра.", "s:err_cooldown": "Не так быстро — не больше одного раза в час с одного адреса. Попробуйте снова через {minutes} мин.", "s:err_empty": "Готовые купюры в кране сейчас закончились — выпускаются новые, попробуйте через минуту.", "s:err_internal": "Внутренняя ошибка крана — пожалуйста, сообщите нам о ней.", "c:tab_take": "Взять купюру", "c:tab_home": "Главная", "c:tab_litepaper": "Краткое описание", "c:tab_whitepaper": "Whitepaper (англ.)", "c:tab_faq": "Вопросы", "c:tab_companies": "Компаниям", "c:tab_about": "О нас", "c:pages_label": "Страницы", "c:note_label": "Образец купюры Marigold", "c:flower_alt": "Цветок Marigold", "c:specimen": "образец", "c:to_top": "Наверх", "c:theme_label": "Переключить день и ночь", "c:lang_label": "Язык", "c:footer1": "Никаких продаж токенов. Никакого пресейла. Покупать пока нечего.", "c:footer2": "Когда появится что-то настоящее, оно будет здесь.", "c:home_tagline": "Цифровые наличные в купюрах по <strong>1, 10, 100</strong> и <strong>1000</strong>.<br>Купюры, которые можно держать, передавать и понимать.", "c:home_status": "Публичная тестовая сеть · открыта", "c:litepaper_status": "Краткое описание · восемь языков", "c:faq_title": "Вопросы", "c:faq_tag": "короткие ответы, где компромиссы названы прямо, а не сглажены", "c:faq_status": "Вопросы · и прямые ответы", "c:companies_title": "Для компаний", "c:companies_tag": "докажите, что ваши записи существовали: собственная полоса в блокчейне", "c:companies_status": "Для компаний · якорение", "c:about_title": "О нас", "c:about_tag": "кто мы и какая компания стоит за Marigold", "c:about_status": "О нас · marigold.cash", "c:faucet_title": "Кран", "c:faucet_tag": "три настоящие купюры в час для тестовой сети", "c:faucet_status": "Кран тестовой сети · 11,10 MAGLD за раз"}, "zh": {"title": "Marigold — 测试网水龙头", "6": "<strong>这个水龙头发放的是真正的 Marigold 不记名纸币</strong>，是数字现金，而不是记在账户里的一笔余额。领一次就有三张纸币：10、1 和 0.1&nbsp;MAGLD，共 11.10。测试网的钱：按设计一文不值，除此之外样样是真的。", "7": "领取一组纸币", "8": "<strong>这些是不记名纸币。</strong>谁拿着这些码，钱就是谁的。现在就把它们导入你的钱包，然后把这个页面当作用过的废纸。", "9": "然后", "10": "把它们放进你的钱包", "11": "打开钱包", "12": "在测试网上打开你的 Marigold 钱包。第一次来？<a href=\"https://marigold.cash/#start\">marigold.cash 上的三个步骤</a>只需几分钟，就能让你从零开始拥有一个钱包。", "13": "逐张收下，先收大的", "14": "在桌面应用里，打开 <em>Pay</em>（付款）标签页，在「A code you were given」（别人给你的码）下面粘贴一个码，然后点 <em>Take it</em>（收下）。在终端钱包里，<code>receive &lt;code&gt;</code> 做的是同一件事。从上往下来：先收 10，再收 1，最后收 0.1。", "15": "从那一刻起，它就是你的", "16": "你的钱包会在链上核对每一张纸币，并立刻换锁，所以这个页面上的码再也用不了。如果收进的是一个全新的钱包，第一次换锁的手续费就从那张大面额纸币本身里扣，于是你收到的是一组面额更小的纸币——付钱和收钱时，要的正是这样。", "s:copy_code": "复制码", "s:copied": "已复制 ✓", "s:selected": "已选中——请按 Ctrl+C", "s:minting": "正在铸造…", "s:a_note_of": "面额", "s:claimed": "已领取——导入你的纸币", "s:claim": "领取一组纸币", "s:status": "{ready} 组可领 · 重启以来已发放 {served} 次", "s:err_daily_limit": "水龙头今天的额度已经用完——请明天再试。", "s:err_cooldown": "别急——每个地址每小时只能领一次。请 {minutes} 分钟后再试。", "s:err_empty": "水龙头眼下没有现成的纸币了——正在铸造新的，请一分钟后再试。", "s:err_internal": "水龙头内部出错——请报告这个问题。", "c:tab_take": "领一张纸币", "c:tab_home": "首页", "c:tab_litepaper": "简明白皮书", "c:tab_whitepaper": "白皮书（英文）", "c:tab_faq": "常见问题", "c:tab_companies": "企业", "c:tab_about": "关于我们", "c:pages_label": "页面", "c:note_label": "Marigold 样钞", "c:flower_alt": "Marigold 花", "c:specimen": "样钞", "c:to_top": "回到顶部", "c:theme_label": "切换日间与夜间", "c:lang_label": "语言", "c:footer1": "没有代币销售。没有预售。现在没有任何东西可买。", "c:footer2": "等到有真东西了，就会出现在这里。", "c:home_tagline": "面额固定为 <strong>1、10、100</strong> 和 <strong>1,000</strong> 的数字现金。<br>拿得住、递得出、看得懂的纸币。", "c:home_status": "公共测试网 · 已开放", "c:litepaper_status": "简明白皮书 · 八种语言", "c:faq_title": "常见问题", "c:faq_tag": "简短的回答，权衡取舍直说，不加粉饰", "c:faq_status": "问题 · 以及直截了当的回答", "c:companies_title": "面向企业", "c:companies_tag": "证明你的记录确实存在过：链上属于你自己的通道", "c:companies_status": "面向企业 · 锚定", "c:about_title": "关于我们", "c:about_tag": "我们是谁，以及 Marigold 背后的公司", "c:about_status": "关于我们 · marigold.cash", "c:faucet_title": "水龙头", "c:faucet_tag": "每小时三张真正的纸币，供测试网使用", "c:faucet_status": "测试网水龙头 · 每次领取 11.10 MAGLD"}}</script>
 <script>
+  /* One address, eight languages: pick one before the page's own script runs.
+     ?lang= first, then the language Telegram reports, then a choice made
+     earlier on this site, then the browser. */
+  (function () {
+    var LANGS = ["en", "es", "de", "fr", "it", "pt", "ru", "zh"], table = {};
+    try { table = JSON.parse(document.getElementById("i18n-table").textContent); } catch (e) {}
+    var pick = function (code) { code = String(code || "").toLowerCase().split(/[-_]/)[0]; return LANGS.indexOf(code) >= 0 ? code : null; };
+    var lang = null;
+    try { lang = pick(new URLSearchParams(location.search).get("lang")); } catch (e) {}
+    if (!lang) { try { lang = pick(window.Telegram.WebApp.initDataUnsafe.user.language_code); } catch (e) {} }
+    if (!lang) { try { lang = pick(localStorage.getItem("marigold-lang")); } catch (e) {} }
+    if (!lang) { var w = navigator.languages || [navigator.language]; for (var i = 0; i < w.length && !lang; i++) lang = pick(w[i]); }
+    lang = lang || "en";
+    document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+    var t = table[lang];
+    if (!t) { var sel0 = document.getElementById("langSel"); if (sel0) sel0.value = "en"; return; }
+    if (t.title) document.title = t.title;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
+      var v = t[el.getAttribute("data-i18n")]; if (v) el.innerHTML = v;
+    });
+    ["placeholder", "aria-label", "alt", "title"].forEach(function (a) {
+      Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-" + a + "]"), function (el) {
+        var v = t[el.getAttribute("data-i18n-" + a)]; if (v) el.setAttribute(a, v);
+      });
+    });
+    // a page wearing the site's chrome (the faucet): its words, its picker,
+    // and its links to the site follow the chosen language too
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-chrome]"), function (el) {
+      var v = t["c:" + el.getAttribute("data-i18n-chrome")]; if (v) el.innerHTML = v;
+    });
+    var sel = document.getElementById("langSel"); if (sel) sel.value = lang;
+    var LOCAL = ["/", "/faq/", "/companies/", "/about/", "/litepaper/"];
+    Array.prototype.forEach.call(document.querySelectorAll('a[href^="https://marigold.cash/"]'), function (a) {
+      var u = new URL(a.href);
+      if (LOCAL.indexOf(u.pathname) >= 0) { u.pathname = "/" + lang + u.pathname; a.href = u.href; }
+    });
+    var s = document.getElementById("page-strings");
+    if (s) {
+      var en = {}; try { en = JSON.parse(s.textContent); } catch (e) {}
+      Object.keys(en).forEach(function (k) { if (t["s:" + k]) en[k] = t["s:" + k]; });
+      s.textContent = JSON.stringify(en);
+    }
+  })();
+</script>
+<!-- /i18n:inline -->
+<script>
+const S = JSON.parse(document.getElementById('page-strings').textContent);
 // navigator.clipboard.writeText is asynchronous and can reject — no permission,
 // not focused, an extension in the way — and the old code neither awaited it nor
 // noticed, so a failed copy still said "Copied" and the user pasted whatever was
@@ -264,11 +326,11 @@ function copyText(text, button, payloadEl) {
   const flash = (label) => {
     button.textContent = label;
     clearTimeout(button._resetTimer);
-    button._resetTimer = setTimeout(() => { button.textContent = 'Copy code'; }, 1400);
+    button._resetTimer = setTimeout(() => { button.textContent = S.copy_code; }, 1400);
   };
-  const ok = () => flash('Copied ✓');
+  const ok = () => flash(S.copied);
   const manual = () => {
-    flash('Selected — press Ctrl+C');
+    flash(S.selected);
     const range = document.createRange();
     range.selectNodeContents(payloadEl);
     const sel = window.getSelection();
@@ -302,18 +364,23 @@ const warn = document.getElementById('warn');
 const notes = document.getElementById('notes');
 
 btn.addEventListener('click', async () => {
-  btn.disabled = true; btn.textContent = 'Minting…';
+  btn.disabled = true; btn.textContent = S.minting;
   errBox.style.display = 'none';
   try {
     const res = await fetch('/api/claim', { method: 'POST' });
     const body = await res.json();
-    if (!res.ok) throw new Error(body.error || ('HTTP ' + res.status));
+    if (!res.ok) {
+      const said = body.code && S['err_' + body.code];
+      throw new Error(said ? said.replace('{minutes}', body.minutes) : (body.error || ('HTTP ' + res.status)));
+    }
     notes.innerHTML = '';
     for (const n of body.notes) {
       const card = document.createElement('div');
       card.className = 'note-card';
-      card.innerHTML = '<h3><small>a note of</small>' + n.denomination_magld + ' MAGLD</h3>' + n.qr_svg +
-        '<div class="payload"></div><button class="btn quiet copy" type="button">Copy code</button>';
+      card.innerHTML = '<h3><small></small>' + Number(n.denomination_magld).toLocaleString(document.documentElement.lang || 'en', { maximumFractionDigits: 8 }) + ' MAGLD</h3>' + n.qr_svg +
+        '<div class="payload"></div><button class="btn quiet copy" type="button"></button>';
+      card.querySelector('small').textContent = S.a_note_of;
+      card.querySelector('.copy').textContent = S.copy_code;
       card.querySelector('.payload').textContent = n.payload;
       card.querySelector('.copy').addEventListener('click', (e) => {
         copyText(n.payload, e.target, card.querySelector('.payload'));
@@ -322,17 +389,17 @@ btn.addEventListener('click', async () => {
     }
     warn.style.display = 'block';
     notes.style.display = 'grid';
-    btn.textContent = 'Claimed — import your notes';
+    btn.textContent = S.claimed;
   } catch (e) {
     errBox.textContent = e.message;
     errBox.style.display = 'block';
-    btn.disabled = false; btn.textContent = 'Claim a note bundle';
+    btn.disabled = false; btn.textContent = S.claim;
   }
 });
 
 fetch('/api/status').then(r => r.json()).then(s => {
   document.getElementById('status').textContent =
-    s.ready_bundles + ' bundles ready · ' + s.claims_served + ' claims served since restart';
+    S.status.replace('{ready}', s.ready_bundles).replace('{served}', s.claims_served);
 }).catch(() => {});
 </script>
 </body>

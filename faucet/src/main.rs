@@ -496,10 +496,13 @@ async fn claim(
         if daily.0 != today {
             *daily = (today, 0);
         }
+        // Every refusal carries a "code" beside its English message: the
+        // faucet page and the Mini App show it in the reader's language,
+        // and anything older that only reads "error" still works.
         if daily.1 >= state.daily_cap {
             return (
                 StatusCode::TOO_MANY_REQUESTS,
-                Json(serde_json::json!({"error": "The faucet reached its daily limit — try again tomorrow."})),
+                Json(serde_json::json!({"error": "The faucet reached its daily limit — try again tomorrow.", "code": "daily_limit"})),
             )
                 .into_response();
         }
@@ -516,7 +519,11 @@ async fn claim(
                 let wait = (state.per_ip_cooldown - elapsed).as_secs().max(1);
                 return (
                     StatusCode::TOO_MANY_REQUESTS,
-                    Json(serde_json::json!({"error": format!("Easy there — one claim per hour per address. Try again in {} minutes.", wait.div_ceil(60))})),
+                    Json(serde_json::json!({
+                        "error": format!("Easy there — one claim per hour per address. Try again in {} minutes.", wait.div_ceil(60)),
+                        "code": "cooldown",
+                        "minutes": wait.div_ceil(60),
+                    })),
                 )
                     .into_response();
             }
@@ -531,7 +538,7 @@ async fn claim(
         if ready.bundles() == 0 {
             return (
                 StatusCode::SERVICE_UNAVAILABLE,
-                Json(serde_json::json!({"error": "The faucet is out of ready notes right now — more are being minted, try again in a minute."})),
+                Json(serde_json::json!({"error": "The faucet is out of ready notes right now — more are being minted, try again in a minute.", "code": "empty"})),
             )
                 .into_response();
         }
@@ -559,7 +566,7 @@ async fn claim(
                 log::error!("bearer_export of {sn} failed mid-claim: {e}");
                 return (
                     StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(serde_json::json!({"error": "Internal faucet error — please report this."})),
+                    Json(serde_json::json!({"error": "Internal faucet error — please report this.", "code": "internal"})),
                 )
                     .into_response();
             }
