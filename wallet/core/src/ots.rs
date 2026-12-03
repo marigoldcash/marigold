@@ -168,7 +168,7 @@ impl PartialOrd for Op {
 pub struct MarigoldAttestation {
     /// The network's id as the node spells it: "mainnet", "testnet-10".
     pub network: String,
-    /// The lane's tag, one to five capitals or digits.
+    /// The lane's tag: two to sixteen capitals, digits, dots or hyphens.
     pub lane: String,
     /// The key the anchor is signed with. The proof only claims it is the
     /// lane's; the lane registry says whether it is.
@@ -200,9 +200,10 @@ impl MarigoldAttestation {
             return None;
         }
         let network = String::from_utf8(r.varbytes(32, 1).ok()?).ok()?;
-        let lane = String::from_utf8(r.varbytes(5, 1).ok()?).ok()?;
+        let lane = String::from_utf8(r.varbytes(16, 1).ok()?).ok()?;
         let plain = |s: &str| s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
-        if !plain(&network) || !plain(&lane) {
+        // A lane's tag may carry dots as well (`0700.HK`).
+        if !plain(&network) || !plain(&lane.replace('.', "")) {
             return None;
         }
         let lane_pk = r.bytes(32).ok()?.try_into().ok()?;
@@ -702,6 +703,27 @@ mod tests {
         Attestation::Unknown { tag: TAG_MARIGOLD, payload: payload.clone() }.write(&mut bytes);
         let read = Attestation::read(&mut Reader::new(&bytes)).unwrap();
         assert_eq!(read, Attestation::Unknown { tag: TAG_MARIGOLD, payload });
+    }
+
+    /// Long lanes: a ticker with its exchange is read back as the lane it
+    /// is; seventeen characters or a stray character is not a lane, and the
+    /// attestation is kept as an unknown one.
+    #[test]
+    fn a_long_lane_tag_is_read_back() {
+        let read = |lane: &str| {
+            let attestation = MarigoldAttestation { lane: lane.into(), ..marigold() };
+            let mut bytes = Vec::new();
+            Attestation::Unknown { tag: TAG_MARIGOLD, payload: attestation.payload() }.write(&mut bytes);
+            (Attestation::read(&mut Reader::new(&bytes)).unwrap(), attestation)
+        };
+        for lane in ["0700.HK", "600519.XSHG", "BRK-B", "ABCDEFGH.IJKLMNO"] {
+            let (back, attestation) = read(lane);
+            assert_eq!(back, Attestation::Marigold(attestation), "{lane}");
+        }
+        for lane in ["ABCDEFGH.IJKLMNOP", "M&M.NS", "AB CD"] {
+            let (back, _) = read(lane);
+            assert!(matches!(back, Attestation::Unknown { tag, .. } if tag == TAG_MARIGOLD), "{lane}");
+        }
     }
 
     #[test]

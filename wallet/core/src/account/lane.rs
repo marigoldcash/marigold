@@ -1,6 +1,6 @@
 //!
 //! The lane registry (docs/marigold/LANE-REGISTRY.md): a company claims a
-//! tag of up to five letters — its own user-lane subnetwork, where its anchoring
+//! tag of up to sixteen characters, like a ticker symbol with its exchange — its own user-lane subnetwork, where its anchoring
 //! transactions live — with one transaction that pays the registration fee
 //! to the registry address and carries the claim in its payload. The chain
 //! is the registry: the first valid claim of a tag holds it, and anyone
@@ -10,18 +10,27 @@
 use crate::imports::*;
 use crate::tx::{Fees, Generator, GeneratorSettings, PaymentDestination, PaymentOutputs, Signer};
 use kaspa_addresses::{Address, Prefix};
+use kaspa_consensus_core::config::params::ForkActivation;
 use kaspa_consensus_core::config::params::Params;
 use kaspa_consensus_core::network::NetworkType;
-use kaspa_consensus_core::subnets::{SUBNETWORK_ID_LANE_REGISTRY, SUBNETWORK_NAMESPACE_LEN, SUBNETWORK_TAG_LEN, SubnetworkId};
+use kaspa_consensus_core::subnets::{
+    SUBNETWORK_ID_LANE_REGISTRY, SUBNETWORK_NAMESPACE_LEN, SUBNETWORK_TAG_LEN, SUBNETWORK_WIDE_TAG_LEN, SubnetworkId,
+};
 use kaspa_hashes::Hash;
 use secp256k1::{Keypair, Message, SECP256K1, SecretKey};
 
 /// What a claim costs, in petals: 100 MAGLD (founder, 2026-09-21).
 pub const LANE_REGISTRATION_FEE_PETALS: u64 = 100 * 100_000_000;
 
-/// Payload version of a claim: 2 carries a five-byte tag; 1, the first
-/// testnet claims, a four-byte one.
+/// Payload version of a claim of a tag of up to five capitals or digits:
+/// 2 carries a five-byte tag; 1, the first testnet claims, a four-byte one.
 pub const LANE_CLAIM_VERSION: u8 = 2;
+
+/// Payload version of a claim of any other tag, one longer than five or with
+/// a dot or a hyphen in it: a sixteen-byte tag. A tag version 2 can carry is
+/// claimed in version 2 and in no other, so that a wallet from before long
+/// lanes and one from after read the same holder for every tag both know.
+pub const LANE_CLAIM_VERSION_LONG: u8 = 3;
 
 /// The longest label a claim may carry, in bytes.
 pub const LANE_LABEL_MAX: usize = 64;
@@ -49,8 +58,8 @@ pub fn registry_address(network: NetworkType) -> Result<Address> {
     }
 }
 
-/// A claim on a lane: the tag (one to five letters or digits, zero-padded),
-/// the company's key, a label.
+/// A claim on a lane: the tag (two to sixteen characters, zero-padded), the
+/// company's key, a label.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LaneClaim {
     pub tag: [u8; SUBNETWORK_TAG_LEN],
@@ -58,14 +67,35 @@ pub struct LaneClaim {
     pub label: String,
 }
 
+/// Which of the chain's lane rules a tag needs before a transaction in its
+/// lane is valid.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LaneRule {
+    /// Up to four bytes: a lane since lanes exist.
+    First,
+    /// Five bytes: needs wide lanes.
+    Wide,
+    /// Six to sixteen: needs long lanes.
+    Long,
+}
+
 impl LaneClaim {
-    /// A tag is one to five ASCII capitals or digits, like a ticker symbol,
-    /// and not reserved. Zero-padded to five bytes.
+    /// A tag is two to sixteen characters, like a ticker symbol with or
+    /// without its exchange (`ACME`, `BRK-B`, `0700.HK`, `600519.XSHG`):
+    /// ASCII capitals, digits, the dot and the hyphen, the first a capital or
+    /// a digit, and not reserved. Zero-padded to sixteen bytes.
+    ///
+    /// Two is the fewest because one byte followed by zeros is the shape of
+    /// the network's own ids, which consensus accepts from nobody else; a
+    /// one-letter ticker is claimed with its exchange (`F.N`). The alphabet
+    /// is this wallet's rule and the registry's, not consensus's: the chain
+    /// asks only that the bytes after the sixteenth are zero.
     pub fn parse_tag(text: &str) -> Result<[u8; SUBNETWORK_TAG_LEN]> {
         let upper = text.trim().to_ascii_uppercase();
-        if upper.is_empty() || upper.len() > SUBNETWORK_TAG_LEN || !upper.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-        {
-            return Err(Error::Custom(format!("a lane tag is one to five letters or digits, like ACME — '{text}' is not")));
+        if !Self::tag_is_well_formed(upper.as_bytes()) {
+            return Err(Error::Custom(format!(
+                "a lane tag is two to sixteen characters: letters, digits, the dot and the hyphen, starting with a letter or a digit, like ACME or 0700.HK — '{text}' is not"
+            )));
         }
         if RESERVED_TAGS.contains(&upper.as_str()) {
             return Err(Error::Custom(format!("'{upper}' is taken")));
@@ -75,15 +105,48 @@ impl LaneClaim {
         Ok(tag)
     }
 
-    /// Whether a tag needs wide lanes: five letters do, fewer do not, since
-    /// a shorter tag padded with zeros is a lane under the old rule as well.
-    pub fn needs_wide_lanes(tag: &[u8; SUBNETWORK_TAG_LEN]) -> bool {
-        tag[SUBNETWORK_NAMESPACE_LEN] != 0
+    /// The shape and alphabet of a tag, given without its padding.
+    fn tag_is_well_formed(tag: &[u8]) -> bool {
+        (2..=SUBNETWORK_TAG_LEN).contains(&tag.len())
+            && (tag[0].is_ascii_uppercase() || tag[0].is_ascii_digit())
+            && tag.iter().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'.' || *b == b'-')
+    }
+
+    /// Whether version 2 of the claim payload can carry this tag: up to five
+    /// capitals or digits, the whole of what a tag could be before long lanes.
+    fn fits_version_2(tag: &[u8]) -> bool {
+        tag.len() <= SUBNETWORK_WIDE_TAG_LEN && tag.iter().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+    }
+
+    /// The bytes of a tag that are in use, without the padding.
+    pub fn used(tag: &[u8; SUBNETWORK_TAG_LEN]) -> &[u8] {
+        let end = tag.iter().rposition(|b| *b != 0).map(|i| i + 1).unwrap_or(0);
+        &tag[..end]
+    }
+
+    /// The lane rule a tag needs: decided by its length alone, since a
+    /// shorter tag padded with zeros is a lane under the older rules as well.
+    pub fn rule(tag: &[u8; SUBNETWORK_TAG_LEN]) -> LaneRule {
+        match Self::used(tag).len() {
+            n if n <= SUBNETWORK_NAMESPACE_LEN => LaneRule::First,
+            n if n <= SUBNETWORK_WIDE_TAG_LEN => LaneRule::Wide,
+            _ => LaneRule::Long,
+        }
+    }
+
+    /// The switch a tag's lane waits for on a network: none for a tag of up
+    /// to four characters.
+    pub fn opens_at(tag: &[u8; SUBNETWORK_TAG_LEN], params: &Params) -> Option<ForkActivation> {
+        match Self::rule(tag) {
+            LaneRule::First => None,
+            LaneRule::Wide => Some(params.wide_lanes_activation),
+            LaneRule::Long => Some(params.long_lanes_activation),
+        }
     }
 
     /// The lane this claim is for.
     pub fn lane(&self) -> SubnetworkId {
-        SubnetworkId::from_tag(self.tag_text().as_bytes()).expect("a parsed tag is a lane")
+        SubnetworkId::from_tag(Self::used(&self.tag)).expect("a parsed tag is a lane")
     }
 
     pub fn new(tag: [u8; SUBNETWORK_TAG_LEN], pk: [u8; 32], label: &str) -> Result<Self> {
@@ -98,15 +161,20 @@ impl LaneClaim {
     }
 
     pub fn tag_text(&self) -> String {
-        let end = self.tag.iter().rposition(|b| *b != 0).map(|i| i + 1).unwrap_or(0);
-        String::from_utf8_lossy(&self.tag[..end]).to_string()
+        String::from_utf8_lossy(Self::used(&self.tag)).to_string()
     }
 
-    /// `version (1) ‖ tag (5) ‖ pk (32) ‖ label length (1) ‖ label`.
+    /// `version (1) ‖ tag ‖ pk (32) ‖ label length (1) ‖ label`, the tag five
+    /// bytes in version 2 and sixteen in version 3, zero-padded in both.
     pub fn encode(&self) -> Vec<u8> {
-        let mut out = Vec::with_capacity(39 + self.label.len());
-        out.push(LANE_CLAIM_VERSION);
-        out.extend_from_slice(&self.tag);
+        let (version, tag_len) = if Self::fits_version_2(Self::used(&self.tag)) {
+            (LANE_CLAIM_VERSION, SUBNETWORK_WIDE_TAG_LEN)
+        } else {
+            (LANE_CLAIM_VERSION_LONG, SUBNETWORK_TAG_LEN)
+        };
+        let mut out = Vec::with_capacity(1 + tag_len + 33 + self.label.len());
+        out.push(version);
+        out.extend_from_slice(&self.tag[..tag_len]);
         out.extend_from_slice(&self.pk);
         out.push(self.label.len() as u8);
         out.extend_from_slice(self.label.as_bytes());
@@ -114,10 +182,13 @@ impl LaneClaim {
     }
 
     pub fn decode(bytes: &[u8]) -> Result<Self> {
-        // Version 1 carried a four-byte tag; version 2 a five-byte one.
-        let tag_len = match bytes.first() {
+        // Version 1 carried a four-byte tag, version 2 a five-byte one,
+        // version 3 carries sixteen.
+        let version = bytes.first().copied();
+        let tag_len = match version {
             Some(1) => SUBNETWORK_NAMESPACE_LEN,
-            Some(2) => SUBNETWORK_TAG_LEN,
+            Some(LANE_CLAIM_VERSION) => SUBNETWORK_WIDE_TAG_LEN,
+            Some(LANE_CLAIM_VERSION_LONG) => SUBNETWORK_TAG_LEN,
             _ => return Err(Error::Custom("not a lane claim".to_string())),
         };
         let head = 1 + tag_len + 32 + 1;
@@ -132,15 +203,38 @@ impl LaneClaim {
             return Err(Error::Custom("a lane claim's label does not match its length".to_string()));
         }
         let label = std::str::from_utf8(&bytes[head..]).map_err(|_| Error::Custom("a lane claim's label is not text".to_string()))?;
-        let used = tag.iter().rposition(|b| *b != 0).map(|i| i + 1).unwrap_or(0);
-        if used == 0
-            || !tag[..used].iter().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-            || tag[used..].iter().any(|b| *b != 0)
-        {
-            return Err(Error::Custom("a lane claim's tag is not one to five letters or digits".to_string()));
+        let used = Self::used(&tag);
+        if !Self::tag_is_well_formed(used) {
+            return Err(Error::Custom("a lane claim's tag is not two to sixteen letters, digits, dots or hyphens".to_string()));
+        }
+        // One encoding for each tag: what version 2 can carry is claimed in
+        // version 2 (or 1), everything else in version 3.
+        if Self::fits_version_2(used) != (version != Some(LANE_CLAIM_VERSION_LONG)) {
+            return Err(Error::Custom("a lane claim's tag does not belong in this version of the claim".to_string()));
         }
         Ok(Self { tag, pk, label: label.to_string() })
     }
+}
+
+/// Refuse, with the reason and the score, a tag whose lane is not open on
+/// this network yet: a transaction in it would be turned away by every node.
+pub async fn ensure_lane_open(wallet: &Arc<Wallet>, tag: &[u8; SUBNETWORK_TAG_LEN]) -> Result<()> {
+    let network_id = wallet.network_id()?;
+    let Some(activation) = LaneClaim::opens_at(tag, &Params::from(network_id)) else { return Ok(()) };
+    let now = wallet.rpc_api().get_server_info().await?.virtual_daa_score;
+    if activation.is_active(now) {
+        return Ok(());
+    }
+    Err(Error::Custom(match LaneClaim::rule(tag) {
+        LaneRule::Long => format!(
+            "lane tags longer than five characters open on this network at DAA score {} — it is {now} now; a tag of up to five can be used today",
+            activation.daa_score()
+        ),
+        _ => format!(
+            "five-letter lanes open on this network at DAA score {} — it is {now} now; a tag of up to four letters can be claimed today",
+            activation.daa_score()
+        ),
+    }))
 }
 
 /// Make the claim: one transaction in the registry lane paying the fee to
@@ -155,16 +249,7 @@ pub async fn claim_lane(
     let network_id = account.wallet().network_id()?;
     let network = network_id.network_type();
     let to = registry_address(network)?;
-    if LaneClaim::needs_wide_lanes(&claim.tag) {
-        let activation = Params::from(network_id).wide_lanes_activation;
-        let now = account.wallet().rpc_api().get_server_info().await?.virtual_daa_score;
-        if !activation.is_active(now) {
-            return Err(Error::Custom(format!(
-                "five-letter lanes open on this network at DAA score {} — it is {now} now; a tag of up to four letters can be claimed today",
-                activation.daa_score()
-            )));
-        }
-    }
+    ensure_lane_open(account.wallet(), &claim.tag).await?;
     let keydata = account.prv_key_data(wallet_secret).await?;
     let signer = Arc::new(Signer::new(account.clone(), keydata, payment_secret));
     let settings = GeneratorSettings::try_new_with_account(
@@ -314,9 +399,9 @@ pub async fn anchor(
     root: [u8; 32],
 ) -> Result<Hash> {
     let parsed = LaneClaim::parse_tag(tag)?;
-    let lane = SubnetworkId::from_tag(LaneClaim { tag: parsed, pk: [0; 32], label: String::new() }.tag_text().as_bytes())
-        .ok_or_else(|| Error::Custom("not a lane".to_string()))?;
+    let lane = SubnetworkId::from_tag(LaneClaim::used(&parsed)).ok_or_else(|| Error::Custom("not a lane".to_string()))?;
     let wallet = account.wallet();
+    ensure_lane_open(wallet, &parsed).await?;
     let key = lane_key(wallet, tag)
         .await?
         .ok_or_else(|| Error::Custom(format!("this wallet has no key for lane {tag}: 'lane key {tag}' makes one")))?;
@@ -346,8 +431,7 @@ pub async fn anchor(
 /// The lane's subnetwork for a tag as text.
 pub fn lane_subnetwork(tag: &str) -> Result<SubnetworkId> {
     let parsed = LaneClaim::parse_tag(tag)?;
-    SubnetworkId::from_tag(LaneClaim { tag: parsed, pk: [0; 32], label: String::new() }.tag_text().as_bytes())
-        .ok_or_else(|| Error::Custom("not a lane".to_string()))
+    SubnetworkId::from_tag(LaneClaim::used(&parsed)).ok_or_else(|| Error::Custom("not a lane".to_string()))
 }
 
 /// How long [`anchor_and_locate`] waits for the anchor's block.
@@ -459,16 +543,15 @@ mod tests {
     #[test]
     fn a_claim_round_trips_and_a_bad_tag_is_refused() {
         let tag = LaneClaim::parse_tag("acme").unwrap();
-        assert_eq!(&tag, b"ACME\0");
-        assert!(!LaneClaim::needs_wide_lanes(&tag));
+        assert_eq!(&tag, b"ACME\0\0\0\0\0\0\0\0\0\0\0\0");
+        assert_eq!(LaneClaim::rule(&tag), LaneRule::First);
         let wide = LaneClaim::parse_tag("acmex").unwrap();
-        assert!(LaneClaim::needs_wide_lanes(&wide));
+        assert_eq!(LaneClaim::rule(&wide), LaneRule::Wide);
         assert_eq!(LaneClaim::new(wide, [1u8; 32], "").unwrap().tag_text(), "ACMEX");
-        assert!(LaneClaim::parse_tag("acmexy").is_err(), "six is one too many");
-        assert_eq!(LaneClaim::parse_tag("a").unwrap(), *b"A\0\0\0\0");
         let claim = LaneClaim::new(tag, [7u8; 32], "Acme Ltd").unwrap();
         assert_eq!(claim.lane(), kaspa_consensus_core::subnets::SubnetworkId::from_namespace(*b"ACME"));
         let bytes = claim.encode();
+        assert_eq!(bytes[0], 2, "a tag version 2 can carry stays in version 2");
         assert_eq!(bytes.len(), 39 + 8);
         // A version-1 claim, four-byte tag, still decodes.
         let mut v1 = vec![1u8];
@@ -481,9 +564,65 @@ mod tests {
         assert!(LaneClaim::decode(&bytes[..40]).is_err(), "a truncated claim is refused");
         assert!(LaneClaim::parse_tag("pool").is_err(), "the pool's lane is not for claiming");
         assert!(LaneClaim::parse_tag("t360").is_ok(), "nobody's lane is reserved in advance");
-        assert!(LaneClaim::parse_tag("ab-1").is_err());
         assert!(LaneClaim::parse_tag("").is_err());
         assert!(LaneClaim::new(tag, [0u8; 32], &"x".repeat(65)).is_err());
+    }
+
+    /// Long lanes: a ticker with its exchange is a tag, up to sixteen
+    /// characters with the dot and the hyphen; one character is not.
+    #[test]
+    fn a_ticker_with_its_exchange_is_a_tag() {
+        use kaspa_consensus_core::config::params::{MAINNET_PARAMS, TESTNET_PARAMS};
+        for text in ["0700.HK", "09988.hk", "600519.SS", "000001.SZ", "600519.XSHG", "700.XHKG", "BRK-B", "bp.", "BT-A.L", "F.N", "3M"]
+        {
+            let tag = LaneClaim::parse_tag(text).unwrap_or_else(|e| panic!("{text}: {e}"));
+            let claim = LaneClaim::new(tag, [3u8; 32], "A company").unwrap();
+            assert_eq!(claim.tag_text(), text.to_ascii_uppercase());
+            assert_eq!(claim.lane().tag(), text.to_ascii_uppercase().as_bytes());
+            assert_eq!(LaneClaim::decode(&claim.encode()).unwrap(), claim, "{text} round-trips");
+        }
+        let sixteen = LaneClaim::parse_tag("ABCDEFGH.IJKLMNO").unwrap();
+        assert_eq!(LaneClaim::rule(&sixteen), LaneRule::Long);
+        assert!(LaneClaim::parse_tag("ABCDEFGH.IJKLMNOP").is_err(), "seventeen is one too many");
+        assert!(LaneClaim::parse_tag("f").is_err(), "one character is the shape of the network's own ids");
+        for bad in [".HK", "-A", "AB CD", "M&M.NS", "BRK/B", "WALMEX*", "ÅB", "AB_C"] {
+            assert!(LaneClaim::parse_tag(bad).is_err(), "{bad}");
+        }
+        assert!(LaneClaim::parse_tag("POOL.X").is_ok(), "only the three tags themselves are reserved");
+
+        // Which switch a tag waits for: its length decides, not its alphabet.
+        let short_dotted = LaneClaim::parse_tag("BP.").unwrap();
+        assert_eq!(LaneClaim::rule(&short_dotted), LaneRule::First);
+        assert!(LaneClaim::opens_at(&short_dotted, &TESTNET_PARAMS).is_none());
+        let hk = LaneClaim::parse_tag("0700.HK").unwrap();
+        assert_eq!(LaneClaim::rule(&hk), LaneRule::Long);
+        assert_eq!(LaneClaim::opens_at(&hk, &TESTNET_PARAMS), Some(TESTNET_PARAMS.long_lanes_activation));
+        assert!(LaneClaim::opens_at(&hk, &MAINNET_PARAMS).unwrap().is_active(0), "mainnet has long lanes from its first block");
+
+        // The claim's version follows the tag, and each tag has one encoding.
+        let long = LaneClaim::new(hk, [5u8; 32], "Tencent").unwrap();
+        let bytes = long.encode();
+        assert_eq!(bytes[0], 3);
+        assert_eq!(bytes.len(), 1 + 16 + 32 + 1 + 7);
+        assert_eq!(LaneClaim::new(short_dotted, [5u8; 32], "").unwrap().encode()[0], 3, "a dot does not fit version 2");
+        let mut acme_in_3 = vec![3u8];
+        acme_in_3.extend_from_slice(b"ACME\0\0\0\0\0\0\0\0\0\0\0\0");
+        acme_in_3.extend_from_slice(&[7u8; 32]);
+        acme_in_3.push(0);
+        assert!(LaneClaim::decode(&acme_in_3).is_err(), "a tag version 2 can carry is not claimed in version 3");
+        let mut dotted_in_2 = vec![2u8];
+        dotted_in_2.extend_from_slice(b"BP.\0\0");
+        dotted_in_2.extend_from_slice(&[7u8; 32]);
+        dotted_in_2.push(0);
+        assert!(LaneClaim::decode(&dotted_in_2).is_err(), "version 2 carries capitals and digits only");
+        let mut gap = bytes.clone();
+        gap[3] = 0;
+        assert!(LaneClaim::decode(&gap).is_err(), "a zero inside a tag is not padding");
+        let mut one = vec![2u8];
+        one.extend_from_slice(b"F\0\0\0\0");
+        one.extend_from_slice(&[7u8; 32]);
+        one.push(0);
+        assert!(LaneClaim::decode(&one).is_err(), "a one-character tag is not a lane");
     }
 
     /// A signed anchor round-trips, verifies under its lane and key, and

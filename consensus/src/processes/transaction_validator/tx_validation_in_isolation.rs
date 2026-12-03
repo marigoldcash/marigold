@@ -6,8 +6,7 @@ use crate::constants::{MAX_SOMPI, TX_VERSION_TOCCATA};
 use kaspa_consensus_core::finality_anchor::{AnchorPayload, verify_anchor, verify_equivocation_evidence};
 use kaspa_consensus_core::notepool::{PoolOp, validate_stateless};
 use kaspa_consensus_core::subnets::{
-    CoinbaseSubnetwork, NativeSubnetwork, SUBNETWORK_ID_FINALITY_ANCHOR, SUBNETWORK_ID_NOTE_POOL, SUBNETWORK_NAMESPACE_LEN,
-    SUBNETWORK_TAG_LEN, SUBNETWORK_WIDE_ZERO_TAIL_LEN, SUBNETWORK_ZERO_TAIL_LEN, Subnetwork,
+    CoinbaseSubnetwork, NativeSubnetwork, SUBNETWORK_ID_FINALITY_ANCHOR, SUBNETWORK_ID_NOTE_POOL, Subnetwork,
 };
 use kaspa_consensus_core::tx::Transaction;
 use std::collections::HashSet;
@@ -29,7 +28,7 @@ impl TransactionValidator {
         check_transaction_output_value_ranges(tx)?;
         check_duplicate_transaction_inputs(tx)?;
         check_gas(tx)?;
-        check_transaction_subnetwork(tx, self.wide_lanes_activation.is_active(pov_daa_score))?;
+        check_transaction_subnetwork(tx, self.lane_tag_len(pov_daa_score))?;
         check_transaction_version(tx)?;
         check_tx_version_specific_fields(tx)?;
         check_note_pool_payload(tx)?;
@@ -223,10 +222,10 @@ fn check_transaction_output_value_ranges(tx: &Transaction) -> TxResult<()> {
     Ok(())
 }
 
-fn check_transaction_subnetwork(tx: &Transaction, wide_lanes: bool) -> TxResult<()> {
-    const ZEROES_16: &[u8; SUBNETWORK_ZERO_TAIL_LEN] = &[0; SUBNETWORK_ZERO_TAIL_LEN];
-    const ZEROES_15: &[u8; SUBNETWORK_WIDE_ZERO_TAIL_LEN] = &[0; SUBNETWORK_WIDE_ZERO_TAIL_LEN];
-
+/// `tag_len` is how many leading bytes of a lane id may be set at the score
+/// the transaction is judged at ([`TransactionValidator::lane_tag_len`]):
+/// four, five or sixteen. Everything after them must be zero.
+fn check_transaction_subnetwork(tx: &Transaction, tag_len: usize) -> TxResult<()> {
     // KIP-21 subnetwork ID shape, checked in priority order:
     // - `[x, 0×19]` (19-byte zero suffix): reserved system ID. Only NATIVE and
     //   COINBASE first bytes are valid; every other `x` is reserved for future
@@ -236,16 +235,16 @@ fn check_transaction_subnetwork(tx: &Transaction, wide_lanes: bool) -> TxResult<
     //   `bytes[1..4]` is non-zero, so the namespace is never all-zero here.
     //   Gated behind the Toccata HF.
     // - `[tag (5 bytes), 0×15]` once wide lanes are active (Marigold, PLAN
-    //   P9.4c): a five-letter ticker as a lane. Every four-byte lane is also
-    //   of this shape, so nothing that was valid stops being valid.
+    //   P9.4c): a five-letter ticker as a lane.
+    // - `[tag (16 bytes), 0×4]` once long lanes are active (Marigold, PLAN
+    //   P9.4j): a ticker with its exchange as a lane. Every shorter lane is
+    //   also of this shape, so nothing that was valid stops being valid.
     // - Any other shape: rejected.
-    let tail_len = if wide_lanes { SUBNETWORK_TAG_LEN } else { SUBNETWORK_NAMESPACE_LEN };
-    let tail_zero: &[u8] = if wide_lanes { ZEROES_15 } else { ZEROES_16 };
     match tx.subnetwork_id.as_bytes() {
         // Native and coinbase (reserved) subnetwork IDs are always allowed
         [NativeSubnetwork::FIRST_BYTE, rest @ ..] | [CoinbaseSubnetwork::FIRST_BYTE, rest @ ..] if rest == ZEROES_19 => Ok(()),
         [_x, rest @ ..] if rest == ZEROES_19 => Err(TxRuleError::SubnetworksDisabled(tx.subnetwork_id)),
-        bytes if tx.version >= TX_VERSION_TOCCATA && &bytes[tail_len..] == tail_zero => Ok(()),
+        bytes if tx.version >= TX_VERSION_TOCCATA && bytes[tag_len..].iter().all(|b| *b == 0) => Ok(()),
         _ => Err(TxRuleError::SubnetworksDisabled(tx.subnetwork_id)),
     }
 }
@@ -459,42 +458,115 @@ mod tests {
     }
 
     fn check_transaction_subnetwork_4(tx: &Transaction) -> super::TxResult<()> {
-        super::check_transaction_subnetwork(tx, false)
+        super::check_transaction_subnetwork(tx, kaspa_consensus_core::subnets::SUBNETWORK_NAMESPACE_LEN)
     }
 
     /// Wide lanes: a five-byte tag is a lane once active and not before;
-    /// a four-byte lane is a lane under both rules; a sixth byte never is.
+    /// a four-byte lane is a lane under both rules; a sixth byte is not one
+    /// until long lanes.
     #[test]
     fn wide_lanes_take_five_byte_tags_once_active() {
-        use kaspa_consensus_core::subnets::SubnetworkId;
-        use kaspa_consensus_core::tx::TransactionOutpoint;
-        let tx_with = |subnetwork_id: SubnetworkId| {
-            let input = TransactionInput {
-                previous_outpoint: TransactionOutpoint { transaction_id: TransactionId::from_slice(&[0u8; 32]), index: 0 },
-                signature_script: vec![],
-                sequence: 0,
-                compute_commit: ComputeCommit::SigopCount(0.into()),
-            };
-            let output = TransactionOutput { value: 1, script_public_key: ScriptPublicKey::new(0, scriptvec!(0u8)), covenant: None };
-            Transaction::new(TX_VERSION_TOCCATA, vec![input], vec![output], 0, subnetwork_id, 0, vec![])
-        };
+        use kaspa_consensus_core::subnets::{SUBNETWORK_NAMESPACE_LEN, SUBNETWORK_WIDE_TAG_LEN, SubnetworkId};
+        let (old, wide) = (SUBNETWORK_NAMESPACE_LEN, SUBNETWORK_WIDE_TAG_LEN);
         let five = SubnetworkId::from_tag(b"ACMEX").unwrap();
         let four = SubnetworkId::from_tag(b"ACME").unwrap();
         assert_eq!(four, SubnetworkId::from_namespace(*b"ACME"), "a four-byte lane is the same id under both rules");
-        assert!(SubnetworkId::from_tag(b"ACMEXY").is_none());
         assert!(SubnetworkId::from_tag(b"").is_none());
         assert_eq!(five.tag(), b"ACMEX");
         assert_eq!(four.tag(), b"ACME");
-        assert_match!(super::check_transaction_subnetwork(&tx_with(five), false), Err(TxRuleError::SubnetworksDisabled(_)));
-        super::check_transaction_subnetwork(&tx_with(five), true).unwrap();
-        super::check_transaction_subnetwork(&tx_with(four), false).unwrap();
-        super::check_transaction_subnetwork(&tx_with(four), true).unwrap();
-        let mut six = five.into_bytes();
-        six[5] = b'Z';
-        assert_match!(
-            super::check_transaction_subnetwork(&tx_with(SubnetworkId::from_bytes(six)), true),
-            Err(TxRuleError::SubnetworksDisabled(_))
-        );
+        assert_match!(super::check_transaction_subnetwork(&lane_tx(five), old), Err(TxRuleError::SubnetworksDisabled(_)));
+        super::check_transaction_subnetwork(&lane_tx(five), wide).unwrap();
+        super::check_transaction_subnetwork(&lane_tx(four), old).unwrap();
+        super::check_transaction_subnetwork(&lane_tx(four), wide).unwrap();
+        let six = SubnetworkId::from_tag(b"ACMEXY").unwrap();
+        assert_match!(super::check_transaction_subnetwork(&lane_tx(six), wide), Err(TxRuleError::SubnetworksDisabled(_)));
+    }
+
+    /// Long lanes: a tag of up to sixteen bytes is a lane once active and
+    /// not before; every shorter lane is the same id under every rule; the
+    /// last four bytes are never part of a tag; a single byte never is one.
+    #[test]
+    fn long_lanes_take_sixteen_byte_tags_once_active() {
+        use kaspa_consensus_core::subnets::{SUBNETWORK_NAMESPACE_LEN, SUBNETWORK_TAG_LEN, SUBNETWORK_WIDE_TAG_LEN, SubnetworkId};
+        let (old, wide, long) = (SUBNETWORK_NAMESPACE_LEN, SUBNETWORK_WIDE_TAG_LEN, SUBNETWORK_TAG_LEN);
+        assert_eq!(long, 16);
+        for tag in [&b"0700.HK"[..], b"09988.HK", b"600519.SS", b"600519.XSHG", b"BRK-B", b"ABCDEFGHIJKLMNOP"] {
+            let lane = SubnetworkId::from_tag(tag).unwrap();
+            assert_eq!(lane.tag(), tag);
+            assert_eq!(&lane.as_bytes()[tag.len()..], &[0u8; 20][tag.len()..], "the tag, then zeros");
+            super::check_transaction_subnetwork(&lane_tx(lane), long).unwrap();
+            // What fits the five of wide lanes was a lane already; the rest was not.
+            let before = super::check_transaction_subnetwork(&lane_tx(lane), wide);
+            if tag.len() <= wide {
+                before.unwrap();
+            } else {
+                assert_match!(before, Err(TxRuleError::SubnetworksDisabled(_)));
+                assert_match!(super::check_transaction_subnetwork(&lane_tx(lane), old), Err(TxRuleError::SubnetworksDisabled(_)));
+            }
+        }
+        // Lanes from before are the same twenty bytes and stay lanes.
+        for tag in [&b"AC"[..], b"ACME", b"ACMEX"] {
+            let lane = SubnetworkId::from_tag(tag).unwrap();
+            super::check_transaction_subnetwork(&lane_tx(lane), long).unwrap();
+        }
+        assert_eq!(SubnetworkId::from_tag(b"ACME").unwrap(), SubnetworkId::from_namespace(*b"ACME"));
+        // Seventeen is one too many, and no tag reaches into the last four bytes.
+        assert!(SubnetworkId::from_tag(b"ABCDEFGHIJKLMNOPQ").is_none());
+        for i in long..20 {
+            let mut bytes = SubnetworkId::from_tag(b"ABCDEFGHIJKLMNOP").unwrap().into_bytes();
+            bytes[i] = b'Z';
+            assert_match!(
+                super::check_transaction_subnetwork(&lane_tx(SubnetworkId::from_bytes(bytes)), long),
+                Err(TxRuleError::SubnetworksDisabled(_))
+            );
+            // A till-shaped id, zeros and then a tag at the end, is not a company's lane either.
+            let mut tail_only = [0u8; 20];
+            tail_only[i] = b'7';
+            assert_match!(
+                super::check_transaction_subnetwork(&lane_tx(SubnetworkId::from_bytes(tail_only)), long),
+                Err(TxRuleError::SubnetworksDisabled(_))
+            );
+        }
+        // One byte and zeros is the shape of the network's own ids, under every rule.
+        assert!(SubnetworkId::from_tag(b"F").is_none());
+        assert!(SubnetworkId::from_tag(b"F\0\0").is_none());
+        for tag_len in [old, wide, long] {
+            assert_match!(
+                super::check_transaction_subnetwork(&lane_tx(SubnetworkId::from_byte(b'F')), tag_len),
+                Err(TxRuleError::SubnetworksDisabled(_))
+            );
+        }
+    }
+
+    /// The validator picks the rule by the score a transaction is judged at.
+    #[test]
+    fn the_lane_rule_follows_the_score() {
+        use kaspa_consensus_core::config::params::ForkActivation;
+        use kaspa_consensus_core::subnets::SubnetworkId;
+        let mut tv = TransactionValidator::new_for_tests(10, 10, 100, 100, 150, 100, 18, Default::default());
+        tv.wide_lanes_activation = ForkActivation::new(100);
+        tv.long_lanes_activation = ForkActivation::new(200);
+        let four = lane_tx(SubnetworkId::from_tag(b"ACME").unwrap());
+        let five = lane_tx(SubnetworkId::from_tag(b"ACMEX").unwrap());
+        let long = lane_tx(SubnetworkId::from_tag(b"600519.XSHG").unwrap());
+        for score in [0, 99, 100, 199, 200, 1_000_000] {
+            tv.validate_tx_in_isolation(&four, score).unwrap();
+            assert_eq!(tv.validate_tx_in_isolation(&five, score).is_ok(), score >= 100, "five at {score}");
+            assert_eq!(tv.validate_tx_in_isolation(&long, score).is_ok(), score >= 200, "sixteen at {score}");
+        }
+    }
+
+    /// The smallest transaction the lane check can be asked about.
+    fn lane_tx(subnetwork_id: kaspa_consensus_core::subnets::SubnetworkId) -> Transaction {
+        use kaspa_consensus_core::tx::TransactionOutpoint;
+        let input = TransactionInput {
+            previous_outpoint: TransactionOutpoint { transaction_id: TransactionId::from_slice(&[0u8; 32]), index: 0 },
+            signature_script: vec![],
+            sequence: 0,
+            compute_commit: ComputeCommit::ComputeBudget(0.into()),
+        };
+        let output = TransactionOutput { value: 1, script_public_key: ScriptPublicKey::new(0, scriptvec!(0u8)), covenant: None };
+        Transaction::new(TX_VERSION_TOCCATA, vec![input], vec![output], 0, subnetwork_id, 0, vec![])
     }
 
     #[test]

@@ -28,12 +28,12 @@ Tag `ed0cc514e2c404d0`: eight random bytes drawn once, as every OpenTimestamps t
 |---|---|---|
 | version | 1 | `0x01` |
 | network | varbytes | the network's id as the node spells it: `mainnet`, `testnet-10` |
-| lane | varbytes | the lane's tag, one to five capitals or digits |
+| lane | varbytes | the lane's tag: two to sixteen capitals, digits, dots or hyphens (one to five capitals or digits until long lanes, 2026-12-02) |
 | key | 32 | the key the anchor is signed with |
 | block | 32 | the block that carries the anchoring transaction |
 | transaction | 32 | the anchoring transaction's id |
 
-A program that meets a later version keeps the attestation as an unknown one, untouched. The block is named because a node keeps no index of transactions: with the block's hash, any node that still holds the block can show the transaction. The network is named because proofs made on a test network exist before mainnet does, and a verifier has to know which chain to ask.
+A program that meets a later version keeps the attestation as an unknown one, untouched; a wallet from before long lanes does the same with a tag longer than five characters or one with a dot in it. The block is named because a node keeps no index of transactions: with the block's hash, any node that still holds the block can show the transaction. The network is named because proofs made on a test network exist before mainnet does, and a verifier has to know which chain to ask.
 
 **Checking it** (`check_anchor`): fetch the block; find the transaction in it; its subnetwork is the lane's; its payload is a version-2 anchor (ANCHORING-GATEWAY.md, "The on-chain encoding") whose root is the attested message; the payload's signature verifies under the key the attestation names. The time attested is the block's own timestamp. The wallet also says whether the block is part of the chain's accepted history and whether it is under the trustees' latest anchor, which makes it final.
 

@@ -23,9 +23,14 @@ pub const SUBNETWORK_ZERO_TAIL_LEN: usize = SUBNETWORK_ID_SIZE - SUBNETWORK_NAME
 /// up to five bytes, like a ticker symbol, followed by fifteen zero bytes. A
 /// four-byte namespace followed by a zero is the same twenty bytes under both
 /// rules, so every lane from before keeps its identity.
-pub const SUBNETWORK_TAG_LEN: usize = 5;
-/// Trailing zero bytes of a wide-lane subnetwork ID.
-pub const SUBNETWORK_WIDE_ZERO_TAIL_LEN: usize = SUBNETWORK_ID_SIZE - SUBNETWORK_TAG_LEN;
+pub const SUBNETWORK_WIDE_TAG_LEN: usize = 5;
+
+/// The longest lane tag (Marigold, `long_lanes_activation`): sixteen bytes,
+/// so a ticker with its exchange fits (`600519.XSHG`), followed by four zero
+/// bytes. A shorter tag padded with zeros is the same twenty bytes under
+/// every rule there has been. The four bytes that stay zero keep a company's
+/// lane apart from any id that ends in something else.
+pub const SUBNETWORK_TAG_LEN: usize = 16;
 
 const _: () = assert!(SUBNETWORK_NAMESPACE_LEN + SUBNETWORK_ZERO_TAIL_LEN == SUBNETWORK_ID_SIZE);
 
@@ -78,10 +83,12 @@ impl SubnetworkId {
     /// The 4-byte namespace must have at least one non-zero byte — an all-zero
     /// namespace yields the native reserved ID. Validation enforces the shape
     /// at the consensus layer (see `check_transaction_subnetwork`).
-    /// A lane from its tag: one to five bytes, zero-padded. None for an
-    /// empty or over-long tag, or one that is all zero.
+    /// A lane from its tag: two to sixteen bytes, zero-padded. None for an
+    /// over-long tag, and for one that would not be a lane: a single byte
+    /// followed by zeros is the shape of the network's own ids (`[x, 0×19]`),
+    /// which no transaction of a company's may carry.
     pub fn from_tag(tag: &[u8]) -> Option<SubnetworkId> {
-        if tag.is_empty() || tag.len() > SUBNETWORK_TAG_LEN || tag.iter().all(|b| *b == 0) {
+        if tag.len() > SUBNETWORK_TAG_LEN || tag.iter().skip(1).all(|b| *b == 0) {
             return None;
         }
         let mut bytes = [0u8; SUBNETWORK_ID_SIZE];
@@ -90,7 +97,7 @@ impl SubnetworkId {
     }
 
     /// The tag of a lane: its leading bytes up to the first of the zero
-    /// tail, at most five. Empty for the native and coinbase subnetworks.
+    /// tail, at most sixteen. Empty for the native subnetwork.
     pub fn tag(&self) -> &[u8] {
         let end = self.0[..SUBNETWORK_TAG_LEN].iter().rposition(|b| *b != 0).map(|i| i + 1).unwrap_or(0);
         &self.0[..end]

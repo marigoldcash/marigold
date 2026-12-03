@@ -652,3 +652,21 @@ is priced like plumbing; notes are money and cost a penny to move.
 
 **Where.** `wallet/core/src/account/lane.rs` (`ledger_reserve_for_lanes`), `mint_max`'s `keep_petals`, the mint step in `cli/src/cli.rs`, the `auto` command's status. Checked live on testnet-10: a ledger of 2.99 in a wallet with one lane was minted down to 1.00, an anchor followed, and the next pass left the 0.99 where it was.
 
+
+## Lane tags are up to sixteen characters, so a ticker with its exchange fits (2026-12-02)
+
+**Decision.** A user-lane subnetwork id is up to sixteen tag bytes and four zeros. A tag is two to sixteen characters: capitals, digits, the dot and the hyphen, the first a capital or a digit. A hard fork with its own activation (`long_lanes_activation`: testnet-10 at DAA 90,000,000, about 2026-12-17; mainnet from genesis). Every lane of up to five characters is the same twenty bytes as before, so nothing that existed changes identity.
+
+**Why.** Founder, 2026-12-02: "Lets do this so that we can allow any and international ticker symbols." Five letters hold a NASDAQ ticker and nothing with an exchange on it: `0700.HK` is seven characters, `600519.SS` nine, `600519.XSHG` eleven. Sixteen was planned on 2026-09-23 as part of the assets foundation ([ASSETS.md](ASSETS.md)) and the founder believed it done; it was not, so it is built by itself, ahead of the rest of that plan, which it does not depend on. Before mainnet it is one more constant in the shape check; after, it is a hard fork on a network other people run.
+
+**Why sixteen and not twenty.** The last four bytes stay zero. That keeps a company's lane id apart from any id that ends in something else (the till lanes of [TILL-DRAW.md](TILL-DRAW.md) are the mirror image, zeros first), and leaves one more widening.
+
+**The alphabet is not consensus.** The chain checks the length only. Which characters a tag may use is the wallet's rule and the registry's, so adding one (the ampersand of India's `M&M`, say) is a wallet release, not a fork. Until one is added, such a symbol is written with a hyphen or without the character.
+
+**One character is not a tag.** One byte followed by zeros is the shape of the network's own ids, and consensus accepts those from nobody else. The wallet took a one-letter tag until this change and would have let someone pay the claim fee for a lane no transaction could enter; it now refuses, and a one-letter ticker is claimed with its exchange (`F.N`).
+
+**The claim.** A tag that version 2 of the claim payload can carry stays in version 2. Any other tag is claimed in version 3, the same layout with sixteen tag bytes. One encoding for each tag, so wallets from before and after agree on the holder of every tag both know. The endorsement for listed tickers (PLAN P9.4e), planned as version 3, becomes version 4.
+
+**What it asks of operators.** As with wide lanes: a node on the older rule rejects a block carrying a longer lane and never reconsiders, so every node and every tester's wallet must be on the new build before the activation score. The wallet refuses a longer tag before then, for a claim and for an anchor, and says the score.
+
+**Where.** `consensus/core/src/subnets.rs` (`SUBNETWORK_TAG_LEN`), `consensus/core/src/config/params.rs`, `check_transaction_subnetwork` and `TransactionValidator::lane_tag_len`, `wallet/core/src/account/lane.rs` (`parse_tag`, `LaneRule`, `ensure_lane_open`, claim version 3), `wallet/core/src/ots.rs` (the attestation's lane field), `cli/src/modules/lane.rs`; LANE-REGISTRY.md, OTS-PROOFS.md, ASSETS.md.

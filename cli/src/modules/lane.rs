@@ -1,6 +1,6 @@
 use crate::imports::*;
 use kaspa_wallet_core::account::lane::{
-    ANCHOR_SELF_PAYMENT_PETALS, LANE_REGISTRATION_FEE_PETALS, LaneClaim, anchor, claim_lane, lane_key, lane_key_or_new,
+    ANCHOR_SELF_PAYMENT_PETALS, LANE_REGISTRATION_FEE_PETALS, LaneClaim, LaneRule, anchor, claim_lane, lane_key, lane_key_or_new,
     registry_address,
 };
 
@@ -28,7 +28,7 @@ impl Lane {
                 tprintln!(ctx, "");
                 tpara!(
                     ctx,
-                    "A lane is a company's own corner of the chain: a tag of up to five letters or digits, like a ticker symbol, under which its anchoring transactions live, so anyone can find and verify them. Claiming one costs {} {ticker}, paid to the registry once; the first valid claim of a tag holds it. See marigold.cash for what a lane is for and what verification takes.",
+                    "A lane is a company's own corner of the chain: a tag of up to sixteen characters, like a ticker symbol with or without its exchange (ACME, 0700.HK), under which its anchoring transactions live, so anyone can find and verify them. Claiming one costs {} {ticker}, paid to the registry once; the first valid claim of a tag holds it. See marigold.cash for what a lane is for and what verification takes.",
                     sompi_to_kaspa_string(LANE_REGISTRATION_FEE_PETALS)
                 );
                 tprintln!(ctx, "");
@@ -80,20 +80,24 @@ impl Lane {
         let network_id = ctx.wallet().network_id()?;
         let network = network_id.network_type();
         let to = registry_address(network)?;
-        // Said before the money question: a five-letter tag is refused for
-        // its own reason until wide lanes are active on this network.
-        if LaneClaim::needs_wide_lanes(&claim.tag) {
-            let activation = kaspa_consensus_core::config::params::Params::from(network_id).wide_lanes_activation;
+        // Said before the money question: a tag longer than the network takes
+        // today is refused for its own reason, with the wait.
+        let params = kaspa_consensus_core::config::params::Params::from(network_id);
+        if let Some(activation) = LaneClaim::opens_at(&claim.tag, &params) {
             let now = ctx.wallet().rpc_api().get_server_info().await?.virtual_daa_score;
             if !activation.is_active(now) {
+                let (what, today) = match LaneClaim::rule(&claim.tag) {
+                    LaneRule::Long => ("Lane tags longer than five characters open", "A tag of up to five characters"),
+                    _ => ("Five-letter lanes open", "A tag of up to four letters"),
+                };
                 tprintln!(
                     ctx,
                     "{}",
                     style(format!(
-                        "Five-letter lanes open on this network at DAA score {} (it is {} now, about {} away). A tag of up to four letters can be claimed today.",
+                        "{what} on this network at DAA score {} (it is {} now, about {} away). {today} can be claimed today.",
                         activation.daa_score().separated_string(),
                         now.separated_string(),
-                        crate::cli::humanised_wait(activation.daa_score().saturating_sub(now) as f64 / kaspa_consensus_core::config::params::Params::from(network_id).bps() as f64)
+                        crate::cli::humanised_wait(activation.daa_score().saturating_sub(now) as f64 / params.bps() as f64)
                     ))
                     .yellow()
                 );
