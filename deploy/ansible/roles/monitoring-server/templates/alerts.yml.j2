@@ -42,14 +42,22 @@ groups:
           summary: "No new blocks seen by {{ '{{' }} $labels.node {{ '}}' }} for {{ '{{' }} $value {{ '}}' }}s"
           description: "Chain liveness failure — the node hasn't accepted a block in over {{ monitoring_block_age_alert_seconds }}s on a ~10 BPS network."
 
+      # Fires only when a bridge was producing and then stopped. A counter that
+      # sits at zero (a client that connects and never mines, a scanner on the
+      # open stratum port) raises nothing, and neither does having no ASIC at
+      # all. "or vector(0)" keeps it firing when the counters vanish with the
+      # miners. It ends by itself a day after the last block.
       - alert: MiningStalled
-        expr: sum(increase(ks_blocks_mined[15m])) == 0
+        expr: >-
+          (sum(increase(ks_blocks_mined[15m])) or vector(0)) == 0
+          and
+          sum(increase(ks_blocks_mined[1d] offset 15m)) > 0
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "No blocks mined through either bridge in 15m"
-          description: "Both ASICs (and their bridges) have stopped producing — check miners, bridges, Starlink."
+          description: "The ASICs were mining through a bridge and have stopped — check miners, bridges, Starlink. If they stay off, this alert ends by itself a day after their last block."
 
       - alert: AnchorsStale
         expr: marigold_anchor_stale == 1
