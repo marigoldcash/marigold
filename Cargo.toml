@@ -80,7 +80,7 @@ members = [
 
 [workspace.package]
 rust-version = "1.91.0"
-version = "2.91.359"
+version = "2.92.360"
 authors = ["Kaspa developers"]
 license = "ISC"
 repository = "https://github.com/kaspanet/rusty-kaspa"
@@ -97,70 +97,70 @@ include = [
 ]
 
 [workspace.dependencies]
-kaspa-testing-integration = { version = "2.91.359", path = "testing/integration" }
-kaspa-addresses = { version = "2.91.359", path = "crypto/addresses" }
-kaspa-addressmanager = { version = "2.91.359", path = "components/addressmanager" }
-kaspa-bip32 = { version = "2.91.359", path = "wallet/bip32" }
-kaspa-cli = { version = "2.91.359", path = "cli" }
-kaspa-connectionmanager = { version = "2.91.359", path = "components/connectionmanager" }
-kaspa-consensus = { version = "2.91.359", path = "consensus" }
-kaspa-consensus-core = { version = "2.91.359", path = "consensus/core" }
-kaspa-consensus-client = { version = "2.91.359", path = "consensus/client" }
-kaspa-consensus-notify = { version = "2.91.359", path = "consensus/notify" }
-kaspa-consensus-wasm = { version = "2.91.359", path = "consensus/wasm" }
-kaspa-consensusmanager = { version = "2.91.359", path = "components/consensusmanager" }
-kaspa-core = { version = "2.91.359", path = "core" }
-kaspa-daemon = { version = "2.91.359", path = "daemon" }
-kaspa-database = { version = "2.91.359", path = "database" }
-kaspa-grpc-client = { version = "2.91.359", path = "rpc/grpc/client" }
-kaspa-trustee-signer = { version = "2.91.359", path = "trustee-signer" }
-kaspa-grpc-core = { version = "2.91.359", path = "rpc/grpc/core" }
-kaspa-grpc-server = { version = "2.91.359", path = "rpc/grpc/server" }
-kaspa-hashes = { version = "2.91.359", path = "crypto/hashes", default-features = false }
-kaspa-index-core = { version = "2.91.359", path = "indexes/core" }
-kaspa-index-processor = { version = "2.91.359", path = "indexes/processor" }
-kaspa-math = { version = "2.91.359", path = "math" }
-kaspa-merkle = { version = "2.91.359", path = "crypto/merkle" }
-kaspa-smt = { version = "2.91.359", path = "crypto/smt", default-features = false }
-kaspa-smt-store = { version = "2.91.359", path = "consensus/smt-store" }
-kaspa-metrics-core = { version = "2.91.359", path = "metrics/core" }
-kaspa-mining = { version = "2.91.359", path = "mining" }
-kaspa-mining-errors = { version = "2.91.359", path = "mining/errors" }
-kaspa-muhash = { version = "2.91.359", path = "crypto/muhash" }
-kaspa-notify = { version = "2.91.359", path = "notify" }
-kaspa-p2p-flows = { version = "2.91.359", path = "protocol/flows" }
-kaspa-p2p-lib = { version = "2.91.359", path = "protocol/p2p" }
-kaspa-p2p-mining = { version = "2.91.359", path = "protocol/mining" }
-kaspa-perf-monitor = { version = "2.91.359", path = "metrics/perf_monitor" }
-kaspa-pow = { version = "2.91.359", path = "consensus/pow" }
-kaspa-rpc-core = { version = "2.91.359", path = "rpc/core" }
-kaspa-seq-commit = { version = "2.91.359", path = "consensus/seq-commit" }
-kaspa-rpc-macros = { version = "2.91.359", path = "rpc/macros" }
-kaspa-rpc-service = { version = "2.91.359", path = "rpc/service" }
-kaspa-txscript = { version = "2.91.359", path = "crypto/txscript" }
-kaspa-txscript-errors = { version = "2.91.359", path = "crypto/txscript/errors" }
-kaspa-txscript-zk-sdk = { version = "2.91.359", path = "crypto/txscript/zk-sdk" }
-kaspa-utils = { version = "2.91.359", path = "utils", default-features = false }
-kaspa-utils-tower = { version = "2.91.359", path = "utils/tower" }
-kaspa-system-info = { version = "2.91.359", path = "system-info" }
-kaspa-build-info = { version = "2.91.359", path = "build-info" }
-kaspa-utxoindex = { version = "2.91.359", path = "indexes/utxoindex" }
-kaspa-wallet = { version = "2.91.359", path = "wallet/native" }
-kaspa-wallet-cli-wasm = { version = "2.91.359", path = "wallet/wasm" }
-kaspa-wallet-keys = { version = "2.91.359", path = "wallet/keys" }
-kaspa-wallet-pskt = { version = "2.91.359", path = "wallet/pskt" }
-kaspa-wallet-service = { version = "2.91.359", path = "wallet/service" }
-kaspa-wallet-core = { version = "2.91.359", path = "wallet/core" }
-kaspa-wallet-macros = { version = "2.91.359", path = "wallet/macros" }
-kaspa-wasm = { version = "2.91.359", path = "wasm" }
-kaspa-wasm-core = { version = "2.91.359", path = "wasm/core" }
-kaspa-wrpc-client = { version = "2.91.359", path = "rpc/wrpc/client" }
-kaspa-wrpc-proxy = { version = "2.91.359", path = "rpc/wrpc/proxy" }
-kaspa-wrpc-server = { version = "2.91.359", path = "rpc/wrpc/server" }
-kaspa-wrpc-wasm = { version = "2.91.359", path = "rpc/wrpc/wasm" }
-kaspa-wrpc-example-subscriber = { version = "2.91.359", path = "rpc/wrpc/examples/subscriber" }
-kaspad = { version = "2.91.359", path = "kaspad" }
-kaspa-alloc = { version = "2.91.359", path = "utils/alloc" }
+kaspa-testing-integration = { version = "2.92.360", path = "testing/integration" }
+kaspa-addresses = { version = "2.92.360", path = "crypto/addresses" }
+kaspa-addressmanager = { version = "2.92.360", path = "components/addressmanager" }
+kaspa-bip32 = { version = "2.92.360", path = "wallet/bip32" }
+kaspa-cli = { version = "2.92.360", path = "cli" }
+kaspa-connectionmanager = { version = "2.92.360", path = "components/connectionmanager" }
+kaspa-consensus = { version = "2.92.360", path = "consensus" }
+kaspa-consensus-core = { version = "2.92.360", path = "consensus/core" }
+kaspa-consensus-client = { version = "2.92.360", path = "consensus/client" }
+kaspa-consensus-notify = { version = "2.92.360", path = "consensus/notify" }
+kaspa-consensus-wasm = { version = "2.92.360", path = "consensus/wasm" }
+kaspa-consensusmanager = { version = "2.92.360", path = "components/consensusmanager" }
+kaspa-core = { version = "2.92.360", path = "core" }
+kaspa-daemon = { version = "2.92.360", path = "daemon" }
+kaspa-database = { version = "2.92.360", path = "database" }
+kaspa-grpc-client = { version = "2.92.360", path = "rpc/grpc/client" }
+kaspa-trustee-signer = { version = "2.92.360", path = "trustee-signer" }
+kaspa-grpc-core = { version = "2.92.360", path = "rpc/grpc/core" }
+kaspa-grpc-server = { version = "2.92.360", path = "rpc/grpc/server" }
+kaspa-hashes = { version = "2.92.360", path = "crypto/hashes", default-features = false }
+kaspa-index-core = { version = "2.92.360", path = "indexes/core" }
+kaspa-index-processor = { version = "2.92.360", path = "indexes/processor" }
+kaspa-math = { version = "2.92.360", path = "math" }
+kaspa-merkle = { version = "2.92.360", path = "crypto/merkle" }
+kaspa-smt = { version = "2.92.360", path = "crypto/smt", default-features = false }
+kaspa-smt-store = { version = "2.92.360", path = "consensus/smt-store" }
+kaspa-metrics-core = { version = "2.92.360", path = "metrics/core" }
+kaspa-mining = { version = "2.92.360", path = "mining" }
+kaspa-mining-errors = { version = "2.92.360", path = "mining/errors" }
+kaspa-muhash = { version = "2.92.360", path = "crypto/muhash" }
+kaspa-notify = { version = "2.92.360", path = "notify" }
+kaspa-p2p-flows = { version = "2.92.360", path = "protocol/flows" }
+kaspa-p2p-lib = { version = "2.92.360", path = "protocol/p2p" }
+kaspa-p2p-mining = { version = "2.92.360", path = "protocol/mining" }
+kaspa-perf-monitor = { version = "2.92.360", path = "metrics/perf_monitor" }
+kaspa-pow = { version = "2.92.360", path = "consensus/pow" }
+kaspa-rpc-core = { version = "2.92.360", path = "rpc/core" }
+kaspa-seq-commit = { version = "2.92.360", path = "consensus/seq-commit" }
+kaspa-rpc-macros = { version = "2.92.360", path = "rpc/macros" }
+kaspa-rpc-service = { version = "2.92.360", path = "rpc/service" }
+kaspa-txscript = { version = "2.92.360", path = "crypto/txscript" }
+kaspa-txscript-errors = { version = "2.92.360", path = "crypto/txscript/errors" }
+kaspa-txscript-zk-sdk = { version = "2.92.360", path = "crypto/txscript/zk-sdk" }
+kaspa-utils = { version = "2.92.360", path = "utils", default-features = false }
+kaspa-utils-tower = { version = "2.92.360", path = "utils/tower" }
+kaspa-system-info = { version = "2.92.360", path = "system-info" }
+kaspa-build-info = { version = "2.92.360", path = "build-info" }
+kaspa-utxoindex = { version = "2.92.360", path = "indexes/utxoindex" }
+kaspa-wallet = { version = "2.92.360", path = "wallet/native" }
+kaspa-wallet-cli-wasm = { version = "2.92.360", path = "wallet/wasm" }
+kaspa-wallet-keys = { version = "2.92.360", path = "wallet/keys" }
+kaspa-wallet-pskt = { version = "2.92.360", path = "wallet/pskt" }
+kaspa-wallet-service = { version = "2.92.360", path = "wallet/service" }
+kaspa-wallet-core = { version = "2.92.360", path = "wallet/core" }
+kaspa-wallet-macros = { version = "2.92.360", path = "wallet/macros" }
+kaspa-wasm = { version = "2.92.360", path = "wasm" }
+kaspa-wasm-core = { version = "2.92.360", path = "wasm/core" }
+kaspa-wrpc-client = { version = "2.92.360", path = "rpc/wrpc/client" }
+kaspa-wrpc-proxy = { version = "2.92.360", path = "rpc/wrpc/proxy" }
+kaspa-wrpc-server = { version = "2.92.360", path = "rpc/wrpc/server" }
+kaspa-wrpc-wasm = { version = "2.92.360", path = "rpc/wrpc/wasm" }
+kaspa-wrpc-example-subscriber = { version = "2.92.360", path = "rpc/wrpc/examples/subscriber" }
+kaspad = { version = "2.92.360", path = "kaspad" }
+kaspa-alloc = { version = "2.92.360", path = "utils/alloc" }
 
 # external
 aes = "0.8.3"
