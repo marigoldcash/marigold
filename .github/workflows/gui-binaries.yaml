@@ -142,6 +142,29 @@ jobs:
           for f in $B/macos/*.app.tar.gz.sig; do [ -f "$f" ] && cp "$f" out/marigold-wallet-$V-${{ matrix.name }}.app.tar.gz.sig; done
           ls -la out
 
+      # The installer and the app are run for real on the Windows runner
+      # (scripts/windows-smoke.ps1 says what it checks): WebView2 is removed
+      # where Windows allows it, the bare app must end with its message, the
+      # .msi must bring WebView2 back, and the installed app must open its
+      # window. The report is in the job summary. A failure here is shown and
+      # does not stop the build: read it before a release (it was added
+      # 2026-12-11 and can become a gate once it has proved steady).
+      - name: Check the installer and the app on Windows
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem out\*.msi | Select-Object -First 1).FullName
+          ./scripts/windows-smoke.ps1 -Msi $msi -Exe out\marigold-wallet-${{ matrix.name }}.exe -Out smoke
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows' && always()
+        with:
+          name: windows-check
+          path: smoke/*
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: marigold-wallet-${{ matrix.name }}
@@ -156,9 +179,12 @@ jobs:
     if: ${{ inputs.release_tag != '' }}
     runs-on: ubuntu-latest
     steps:
+      # Only the builds: the Windows check's logs are an artifact too and are
+      # not part of a release.
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: marigold-wallet-*
           merge-multiple: true
 
       - name: Attach

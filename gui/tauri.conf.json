@@ -40,7 +40,12 @@
     ],
     "category": "Finance",
     "shortDescription": "Marigold desktop wallet",
-    "longDescription": "Digital cash in fixed notes: the Marigold wallet with screens instead of commands."
+    "longDescription": "Digital cash in fixed notes: the Marigold wallet with screens instead of commands.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      }
+    }
   },
   "plugins": {
     "updater": {

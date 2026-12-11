@@ -7,6 +7,8 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod startup;
+
 use kaspa_cli_lib::app;
 use kaspa_cli_lib::serve::{Session, SessionOptions, WalletService, open_session};
 use kaspa_cli_lib::tgbackup::{AutoState, BackupStatus};
@@ -582,6 +584,7 @@ fn qr_data_url(text: &str) -> String {
 }
 
 fn main() {
+    startup::begin();
     // WebKitGTK's DMA-BUF renderer fails on NVIDIA's driver ("Failed to create
     // GBM buffer … Permission denied") and shows a blank window; the classic
     // renderer is fine. Set before any thread exists, as the standard requires.
@@ -589,7 +592,16 @@ fn main() {
     if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
         unsafe { std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1") };
     }
-    tauri::Builder::default()
+    // Windows draws the window with Microsoft's WebView2 Runtime. Without it
+    // no window can be made, and the app used to end without a word; now it
+    // says so and offers Microsoft's download. Elsewhere the web view is part
+    // of the system, and its version only goes into the log.
+    let webview = startup::webview_ready();
+    if cfg!(windows) && !webview {
+        startup::cannot_open(startup::Problem::NoWebView);
+        std::process::exit(1);
+    }
+    let started = tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(App {
@@ -636,8 +648,18 @@ fn main() {
             check_update,
             install_update
         ])
+        .setup(|_| {
+            startup::log("the window was made");
+            Ok(())
+        })
+        .on_page_load(|_, payload| {
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
+                startup::window_is_up();
+            }
+        })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { .. } = event {
+                startup::log("the window was closed");
                 // Close the wallet properly before the window goes: a node
                 // running inside the app is stopped and its database left
                 // clean, the way 'exit' does it in the terminal wallet.
@@ -646,6 +668,13 @@ fn main() {
                 tauri::async_runtime::block_on(close_session(state.inner()));
             }
         })
-        .run(tauri::generate_context!())
-        .expect("the Marigold window could not be opened");
+        .run(tauri::generate_context!());
+    // A window that cannot be made stops the app inside `run` (the crash
+    // handler in `startup` reports that); an error handed back here is the
+    // same failure met earlier.
+    if let Err(err) = started {
+        startup::log(&format!("the app could not start: {err}"));
+        startup::cannot_open(startup::Problem::Other);
+        std::process::exit(1);
+    }
 }

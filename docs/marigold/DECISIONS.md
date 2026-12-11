@@ -670,3 +670,17 @@ is priced like plumbing; notes are money and cost a penny to move.
 **What it asks of operators.** As with wide lanes: a node on the older rule rejects a block carrying a longer lane and never reconsiders, so every node and every tester's wallet must be on the new build before the activation score. The wallet refuses a longer tag before then, for a claim and for an anchor, and says the score.
 
 **Where.** `consensus/core/src/subnets.rs` (`SUBNETWORK_TAG_LEN`), `consensus/core/src/config/params.rs`, `check_transaction_subnetwork` and `TransactionValidator::lane_tag_len`, `wallet/core/src/account/lane.rs` (`parse_tag`, `LaneRule`, `ensure_lane_open`, claim version 3), `wallet/core/src/ots.rs` (the attestation's lane field), `cli/src/modules/lane.rs`; LANE-REGISTRY.md, OTS-PROOFS.md, ASSETS.md.
+
+## A start that fails on Windows says so, and the installer carries WebView2's setup (2026-12-11)
+
+**Decision.** Two changes to the desktop wallet on Windows. The `.msi` carries Microsoft's small WebView2 setup program and runs it when the machine has no WebView2 Runtime (`bundle.windows.webviewInstallMode` is `embedBootstrapper`). And the app no longer ends without a word: before making its window it asks whether WebView2 is there, and when it is not, a message box says so in plain words and offers Microsoft's download; any other failure to open the window gets a message naming a log file to send. Every start writes a few lines to that file, `startup.log` in the app's log folder (`%LOCALAPPDATA%\cash.marigold.wallet\logs` on Windows), on every platform.
+
+**Why.** A tester's wallet "just did not start" on Windows 10, and the founder then met the same on an old Windows 10 machine of his own with v2.91.359. The cause on that machine was not established. The code had two silent paths, and both are closed here. The installer fetched WebView2's setup with a hidden PowerShell download, which an old PowerShell, a policy or an antivirus can stop without a sign. The app is built without a console, and Tauri stops inside its event loop when a window cannot be made, so a machine without WebView2 showed nothing at all and left nothing to read afterwards.
+
+**Why the small setup and not the whole runtime.** The setup program is under two megabytes and does its own download, so PowerShell is out of the path. Carrying the whole runtime (`offlineInstaller`) would work without a connection but adds well over a hundred megabytes to every installer and every update, for a part that Windows 11 and an up-to-date Windows 10 already have. A machine the setup cannot serve (no connection during the install, Microsoft's servers blocked) is what the app's message is for.
+
+**What the log holds.** The version, the system, the web view's version, the steps of the start and what went wrong. Never a wallet's name, an address, an amount or a key. It is set aside as `startup.log.old` at 256 KB.
+
+**How it is checked.** The Windows job of the desktop build runs `scripts/windows-smoke.ps1` on GitHub's runner: WebView2 is removed where Windows allows it, the bare app must end with its message, the installer must bring WebView2 back, and the installed app must open its window. That is a Windows Server image, not Windows 10; an old Windows 10 is checked by hand with the same script.
+
+**Where.** `gui/src/startup.rs`, the start of `main` in `gui/src/main.rs`, `gui/tauri.conf.json`, `scripts/windows-smoke.ps1`, `.github/workflows/gui-binaries.yaml`.
